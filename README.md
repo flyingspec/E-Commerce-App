@@ -2,7 +2,7 @@ E-Commerce Platform: Snatchit Django Frontend with Flask API Integration
 Project Overview
 This repository contains a professional e-commerce platform consisting of two complementary projects:
 
-Snatchit_django_final - A Django-based primary application
+Snatchit_django_final - A Django based primary application
 flask_final - A Flask-based API providing specific functionality
 
 The Django application uses the Flask API for selected functionalities while maintaining its own core features. This hybrid approach leverages the strengths of both frameworks to deliver a complete e-commerce experience.
