@@ -2,7 +2,7 @@ E-Commerce Platform: Snatchit Django Frontend with Flask API Integration
 Project Overview
 This repository contains a professional e-commerce platform consisting of two complementary projects:
 
-Snatchit_django_final - A Django based primary application
+Snatchit_final - A Django based primary application
 flask_final - A Flask-based API providing specific functionality
 
 The Django application uses the Flask API for selected functionalities while maintaining its own core features. This hybrid approach leverages the strengths of both frameworks to deliver a complete e-commerce experience.
@@ -12,7 +12,7 @@ Repository Structure
 This project consists of two separate GitHub repositories:
 
 flask_final - Contains the Flask API for specialized functionality
-Snatchit_django_final - Contains the main Django application
+Snatchit_final - Contains the main Django application
 
 Setup and Installation
 Step 1: Clone Both Repositories
@@ -104,14 +104,13 @@ Then start the Django application
 Make changes to each application in its respective repository
 Test integration points thoroughly after any changes
 
-License
-This project is licensed under the MIT License - see the LICENSE file for details.
+
 Contact
-Your Name - your.email@example.com
+Ananya - ananyadhamija2006@gmail.com
 Project Links:
 
 Django Frontend: https://github.com/Ananya622/G31_EcomerceWebsite_FinalEvaluation.git
 Flask API:https://github.com/Ananya622/G31_EcomerceWebsite_FinalEvaluation.git
 
 
-Note: This README specifically addresses the integration between separate Django and Flask applications. Customize the project details as needed to match your specific implementation.RetryClaude does not have the ability to run the code it generates yet.Claude can make mistakes. Please double-check responses.
+
