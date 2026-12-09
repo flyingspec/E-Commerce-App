@@ -30,13 +30,19 @@ DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,.onrender.com').split(',')
+    for h in os.environ.get(
+        'ALLOWED_HOSTS', 'localhost,127.0.0.1,.onrender.com,.vercel.app'
+    ).split(',')
     if h.strip()
 ]
 
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+VERCEL_URL = os.environ.get('VERCEL_URL')
+if VERCEL_URL and VERCEL_URL not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(VERCEL_URL)
 
 CSRF_TRUSTED_ORIGINS = [
     o.strip()
@@ -45,6 +51,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 if RENDER_EXTERNAL_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+if VERCEL_URL:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{VERCEL_URL}')
+if 'https://*.vercel.app' not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
 
 
 # Application definition
@@ -100,7 +110,11 @@ WSGI_APPLICATION = 'SnatchIt.wsgi.application'
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 if DATABASE_URL and dj_database_url is not None:
     DATABASES = {
-        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG)
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0 if os.environ.get('VERCEL') else 600,
+            ssl_require=(not DEBUG) or bool(os.environ.get('VERCEL')),
+        )
     }
 else:
     DATABASES = {
@@ -131,6 +145,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+WHITENOISE_USE_FINDERS = True
 
 STORAGES = {
     'default': {
@@ -146,7 +161,9 @@ STORAGES = {
 }
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', BASE_DIR / 'media'))
+MEDIA_ROOT = Path(
+    os.environ.get('MEDIA_ROOT', '/tmp/media' if os.environ.get('VERCEL') else BASE_DIR / 'media')
+)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

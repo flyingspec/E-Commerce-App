@@ -66,16 +66,24 @@ app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 app.config["SQLALCHEMY_DATABASE_URI"] = _resolve_database_uri()
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 300}
 app.config["SECRET_KEY"] = os.environ.get(
     "SECRET_KEY", "dev-only-snatchit-flask-secret-override-in-prod"
 )
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB upload cap
-app.config["UPLOAD_FOLDER"] = os.environ.get(
-    "UPLOAD_FOLDER", os.path.join(basedir, "static", "uploads")
+_default_upload_dir = (
+    "/tmp/snatchit_uploads"
+    if os.environ.get("VERCEL")
+    else os.path.join(basedir, "static", "uploads")
 )
+app.config["UPLOAD_FOLDER"] = os.environ.get("UPLOAD_FOLDER", _default_upload_dir)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-if os.environ.get("FLASK_ENV") == "production" or os.environ.get("RENDER"):
+if (
+    os.environ.get("FLASK_ENV") == "production"
+    or os.environ.get("RENDER")
+    or os.environ.get("VERCEL")
+):
     app.config["SESSION_COOKIE_SECURE"] = True
 
 os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "profiles"), exist_ok=True)
@@ -433,17 +441,18 @@ def _ensure_schema_and_seed():
         ],
     }
 
-    for table_name, cols in alter_columns.items():
-        if table_name not in inspector.get_table_names():
-            continue
-        existing = {col["name"] for col in inspector.get_columns(table_name)}
-        for col_name, col_def in cols:
-            if col_name not in existing:
-                quoted_table = f'"{table_name}"'
-                db.session.execute(
-                    text(f"ALTER TABLE {quoted_table} ADD COLUMN {col_name} {col_def}")
-                )
-    db.session.commit()
+    if db.engine.dialect.name == "sqlite":
+        for table_name, cols in alter_columns.items():
+            if table_name not in inspector.get_table_names():
+                continue
+            existing = {col["name"] for col in inspector.get_columns(table_name)}
+            for col_name, col_def in cols:
+                if col_name not in existing:
+                    quoted_table = f'"{table_name}"'
+                    db.session.execute(
+                        text(f"ALTER TABLE {quoted_table} ADD COLUMN {col_name} {col_def}")
+                    )
+        db.session.commit()
 
     # Ensure existing users have usernames
     for u in User.query.filter(or_(User.username.is_(None), User.username == "")).all():

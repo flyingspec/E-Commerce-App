@@ -20,5 +20,9 @@ staticfiles/
 .taste-skill/
 .kilo/
 .pytest_cache/
+.vercel/
+*/.vercel/
+*/*/.vercel/
+
 
 

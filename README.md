@@ -8,12 +8,12 @@ Both applications implement full storefront, cart, atomic checkout, order manage
 
 ## Live Deployment Links
 
-| Application | Production URL (Vercel / Render) | Local Development URL | Health Endpoint |
+| Application | Live Production URL (Vercel + Neon Postgres) | Local Development URL | Health Endpoint |
 | :--- | :--- | :--- | :--- |
-| **Django Storefront** | _Pending deployment (ready in `Snatchit_final/SnatchIt`)_ | `http://127.0.0.1:8000/` | `/health/` |
-| **Flask Storefront** | _Pending deployment (ready in `flask_final`)_ | `http://127.0.0.1:5000/` | `/health` |
+| **Django Storefront** | https://snatchit-django.vercel.app/ | `http://127.0.0.1:8000/` | [`/health/`](https://snatchit-django.vercel.app/health/) |
+| **Flask Storefront** | https://snatchit-flask.vercel.app/ | `http://127.0.0.1:5000/` | [`/health`](https://snatchit-flask.vercel.app/health) |
 
-> Blueprint infrastructure for Render is provided in [`render.yaml`](render.yaml), and `.vercelignore` files are configured for both root directories (`flask_final/` and `Snatchit_final/SnatchIt/`).
+> Both production services run independently on **Vercel** connected to separate managed **Neon PostgreSQL** databases (`snatchit-django-db` and `snatchit-flask-db`). Blueprint configuration for Render is also included in [`render.yaml`](render.yaml).
 
 ---
 
