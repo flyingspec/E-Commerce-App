@@ -1,64 +1,101 @@
 {% extends 'base.html' %}
-{% load group_filters %}
+
+{% block title %}Studio Dashboard: inventory and orders{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-  <h2 class="mb-4 text-center">Admin Dashboard</h2>
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <div>
+        <p class="t-label muted">Admin &amp; Approved Brand Studio</p>
+        <h1>Catalog &amp; Operations</h1>
+      </div>
+      <div class="btn-row">
+        <a href="{% url 'products:add_product_default' %}" class="btn btn--primary">Add new product</a>
+        <a href="{% url 'cart:order_history' %}" class="btn btn--secondary">Manage orders</a>
+        <a href="{% url 'view_feedbacks' %}" class="btn btn--secondary">Customer feedback</a>
+      </div>
+    </div>
 
-  <!-- Add Product Buttons -->
-  <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-    <a href="{% url 'products:add_product' 'men' %}" class="btn btn-outline-primary">Add Men's Product</a>
-    <a href="{% url 'products:add_product' 'women' %}" class="btn btn-outline-danger">Add Women's Product</a>
-    <a href="{% url 'products:add_product' 'kids' %}" class="btn btn-outline-success">Add Kids' Product</a>
-    <a href="{% url 'products:add_product' 'home' %}" class="btn btn-outline-warning">Add Home & Living</a>
-    <a href="{% url 'products:add_product' 'shoes' %}" class="btn btn-outline-dark">Add Shoes</a>
-  </div>
+    <div class="sn-kpi-grid">
+      <div class="sn-kpi">
+        <span class="t-label muted">Listed Products</span>
+        <span class="sn-kpi__val">{{ products|length }}</span>
+      </div>
+      <div class="sn-kpi">
+        <span class="t-label muted">Total Orders</span>
+        <span class="sn-kpi__val">{{ total_orders }}</span>
+      </div>
+      <div class="sn-kpi">
+        <span class="t-label muted">Pending Orders</span>
+        <span class="sn-kpi__val">{{ pending_orders }}</span>
+      </div>
+      <div class="sn-kpi">
+        <span class="t-label muted">Low Stock (&le;5)</span>
+        <span class="sn-kpi__val">{{ low_stock_count }}</span>
+      </div>
+    </div>
 
-  <!-- Category Filter -->
-  <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
-    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">All</a>
-    <a href="?category=men" class="btn btn-outline-primary">Men</a>
-    <a href="?category=women" class="btn btn-outline-danger">Women</a>
-    <a href="?category=kids" class="btn btn-outline-success">Kids</a>
-    <a href="?category=home" class="btn btn-outline-warning">Home & Living</a>
-    <a href="?category=shoes" class="btn btn-outline-dark">Shoes</a>
-  </div>
-
-  <!-- Product Table -->
-  <div class="table-responsive">
-    <table class="table table-striped table-hover align-middle">
-      <thead class="table-dark">
-        <tr>
-          <th>Image</th>
-          <th>Title</th>
-          <th>Category</th>
-          <th>Price</th>
-          <th>Quantity</th>
-          <th>Created At</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for product in products %}
-        <tr>
-          <td><img src="{{ product.image.url }}" width="60" class="img-thumbnail"></td>
-          <td>{{ product.title }}</td>
-          <td class="text-capitalize">{{ product.category }}</td>
-          <td>₹{{ product.price }}</td>
-          <td>{{ product.stock }}</td>
-          <td>{{ product.created_at|date:"Y-m-d" }}</td>
-          <td>
-            <a href="{% url 'products:edit_product' product.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
-            <a href="{% url 'products:delete_product' product.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
-          </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="7" class="text-center">No products found.</td>
-        </tr>
+    <div class="sn-toolbar">
+      <div class="sn-pills">
+        <a href="{% url 'admin_dashboard' %}" class="sn-pill-link {% if not selected_category %}is-active{% endif %}">All</a>
+        {% for slug, label in categories %}
+        <a href="?category={{ slug }}" class="sn-pill-link {% if selected_category == slug %}is-active{% endif %}">{{ label }}</a>
         {% endfor %}
-      </tbody>
-    </table>
+      </div>
+      <div class="sn-pills">
+        {% for slug, label in categories %}
+        <a href="{% url 'products:add_product' slug %}" class="sn-pill-link">+ {{ label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="sn-table-wrap">
+      <table class="sn-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Added</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <img class="sn-thumb" src="{{ product.display_image_url }}" alt="{{ product.title }}">
+                <div>
+                  <strong><a href="{% url 'products:product_detail' product.id %}">{{ product.title }}</a></strong>
+                  <div class="t-label muted">by {{ product.created_by.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ product.get_category_display }}</td>
+            <td><strong>₹{{ product.price }}</strong></td>
+            <td>{{ product.stock }}</td>
+            <td>{{ product.created_at|date:"M d, Y" }}</td>
+            <td>
+              <div class="sn-inline-form">
+                <a href="{% url 'products:edit_product' product.pk %}" class="btn btn--secondary btn--sm">Edit</a>
+                <form method="post" action="{% url 'products:delete_product' product.pk %}" onsubmit="return confirm('Delete {{ product.title|escapejs }}?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn--primary btn--sm" style="background: var(--sn-danger);">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="muted" style="text-align: center; padding: 32px;">No products found in this view.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
-</div>
+</section>
 {% endblock %}

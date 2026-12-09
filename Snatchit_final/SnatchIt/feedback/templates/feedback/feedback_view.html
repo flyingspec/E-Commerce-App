@@ -1,97 +1,52 @@
-
 {% extends 'base.html' %}
-{% load static %}
 
-{% block extra_css %}
-<style>/* feedback_view.css */
-
-    /* Basic Styles */
-    .feedback-container {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 20px;
-        margin-top: 20px;
-    }
-    
-    /* Individual Feedback Cards */
-    .feedback-card {
-        background-color: #fff;
-        border-radius: 8px;
-        padding: 20px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s ease;
-    }
-    
-    .feedback-card:hover {
-        transform: translateY(-5px);
-    }
-    
-    /* Header Section */
-    .feedback-header h3 {
-        margin: 0;
-        color: #2a2a2a;
-        font-size: 1.5rem;
-    }
-    
-    .feedback-email {
-        color: #7a7a7a;
-        font-size: 0.9rem;
-    }
-    
-    /* Feedback Body */
-    .feedback-body p {
-        margin: 10px 0;
-        font-size: 1rem;
-        color: #444;
-    }
-    
-    .feedback-body strong {
-        color: #007bff;
-    }
-    
-    .page-title {
-        font-size: 2rem;
-        font-weight: bold;
-        margin-bottom: 20px;
-        text-align: center;
-        color: #333;
-    }
-    </style>
-{% endblock %}
-
-
-
-{% load group_filters %}
+{% block title %}Customer Feedback Reports: SnatchIt Studio{% endblock %}
 
 {% block content %}
-    <h2 class="page-title">User Feedbacks</h2>
-    
-    <!-- Check if user is in "Approved Brands" group or is admin -->
-    {% if user|has_group:"Approved Brands" or user.is_staff %}
-        <div class="feedback-container">
-            <!-- Loop through each feedback and display it -->
-            {% for feedback in feedbacks %}
-                <div class="feedback-card">
-                    <div class="feedback-header">
-                        <h3>{{ feedback.name }}</h3>
-                        <p class="feedback-email">{{ feedback.email }}</p>
-                    </div>
-                    <div class="feedback-body">
-                        <p><strong>Order ID:</strong> {{ feedback.order_id }}</p>
-                        <p><strong>Shopping Experience:</strong> {{ feedback.shopping_experience }}</p>
-                        <p><strong>Product Quality:</strong> {{ feedback.product_quality }}</p>
-                        <p><strong>Liked Aspects:</strong> {{ feedback.liked_aspects }}</p>
-                        <p><strong>Purchase Frequency:</strong> {{ feedback.purchase_frequency }}</p>
-                        <p><strong>Recommendation:</strong> {{ feedback.recommendation }}</p>
-                        <p><strong>Suggestion:</strong> {{ feedback.suggestion }}</p>
-                    </div>
-                </div>
-            {% endfor %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <div>
+        <p class="t-label muted">Operations</p>
+        <h1>Customer Feedbacks ({{ feedbacks|length }})</h1>
+      </div>
+      <a href="{% url 'admin_dashboard' %}" class="btn btn--secondary">Back to studio</a>
+    </div>
+
+    {% if feedbacks %}
+    <div class="grid">
+      {% for fb in feedbacks %}
+      <article class="card span-6 sn-stack-3">
+        <div class="sn-row-between">
+          <div>
+            <h3>{{ fb.name }}</h3>
+            <p class="t-small muted">{{ fb.email }}</p>
+          </div>
+          {% if fb.order_id %}
+          <span class="pill">Order #{{ fb.order_id }}</span>
+          {% endif %}
         </div>
+        <div class="sn-form-grid t-small">
+          <div><strong>Experience:</strong> {{ fb.shopping_experience }} / 5</div>
+          <div><strong>Quality:</strong> {{ fb.product_quality }} / 5</div>
+          <div><strong>Frequency:</strong> {{ fb.purchase_frequency|default:"—" }}</div>
+          <div><strong>Recommend:</strong> {{ fb.recommendation|default:"—" }}</div>
+        </div>
+        {% if fb.liked_aspects %}
+        <p class="t-small"><strong>Liked:</strong> {{ fb.liked_aspects }}</p>
+        {% endif %}
+        {% if fb.improvement_areas %}
+        <p class="t-small"><strong>Needs work:</strong> {{ fb.improvement_areas }}</p>
+        {% endif %}
+        <p class="t-body">{{ fb.suggestion }}</p>
+      </article>
+      {% endfor %}
+    </div>
     {% else %}
-        <p>You do not have permission to view the feedbacks.</p>
+    <div class="sn-form-card">
+      <p class="muted">No customer feedback entries recorded yet.</p>
+    </div>
     {% endif %}
+  </div>
+</section>
 {% endblock %}
-
-
-

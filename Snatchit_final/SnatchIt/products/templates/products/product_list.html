@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ selected_category_label }}: SnatchIt Catalog{% endblock %}
+
+{% block content %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <div>
+        <p class="t-label muted">Catalog</p>
+        <h1>{{ selected_category_label }}</h1>
+        <p>{{ products|length }} product{{ products|length|pluralize }} available</p>
+      </div>
+      {% if is_manager %}
+      <a href="{% url 'products:add_product_default' %}" class="btn btn--primary">Add new product</a>
+      {% endif %}
+    </div>
+
+    <div class="sn-toolbar">
+      <div class="sn-pills">
+        <a class="sn-pill-link {% if not selected_category %}is-active{% endif %}" href="{% url 'products:product_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}">All</a>
+        {% for slug, label in categories %}
+        <a class="sn-pill-link {% if selected_category == slug %}is-active{% endif %}" href="{% url 'products:product_list' %}?category={{ slug }}{% if query %}&q={{ query|urlencode }}{% endif %}">{{ label }}</a>
+        {% endfor %}
+      </div>
+
+      <form method="get" action="{% url 'products:product_list' %}" class="sn-inline-form">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <input class="sn-input" style="min-height: 40px; width: 200px;" type="text" name="q" value="{{ query }}" placeholder="Search items..." aria-label="Search items">
+        <select class="sn-select" style="min-height: 40px; width: auto;" name="sort" aria-label="Sort products" onchange="this.form.submit()">
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+        </select>
+        <button type="submit" class="btn btn--secondary btn--sm">Apply</button>
+      </form>
+    </div>
+
+    {% if products %}
+    <div class="sn-product-grid">
+      {% for product in products %}
+      <article class="sn-product-card">
+        <a class="sn-product-card__media" href="{% url 'products:product_detail' product.id %}">
+          <img src="{{ product.display_image_url }}" alt="{{ product.title }}" loading="lazy">
+        </a>
+        <div class="sn-product-card__body">
+          <div class="sn-product-card__top">
+            <h2 class="sn-product-card__title"><a href="{% url 'products:product_detail' product.id %}">{{ product.title }}</a></h2>
+            <span class="sn-product-card__price">₹{{ product.price }}</span>
+          </div>
+          <p class="sn-product-card__desc">{{ product.description }}</p>
+          <div class="sn-product-card__foot">
+            <span class="t-label muted">{{ product.get_category_display }} &middot; {% if product.stock > 0 %}{{ product.stock }} left{% else %}Out of stock{% endif %}</span>
+            {% if product.stock > 0 %}
+            <form method="post" action="{% url 'cart:add_to_cart' product.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="btn btn--primary btn--sm">Add to cart</button>
+            </form>
+            {% else %}
+            <a class="link t-small" href="{% url 'products:product_detail' product.id %}">Details</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sn-form-card">
+      <h3>No products match your criteria</h3>
+      <p class="muted" style="margin-top: 8px;">Try clearing the search query or picking another department.</p>
+      <div class="btn-row" style="margin-top: 16px;">
+        <a class="btn btn--primary" href="{% url 'products:product_list' %}">View all products</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

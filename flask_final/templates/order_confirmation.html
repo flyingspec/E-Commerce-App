@@ -1,24 +1,50 @@
-{% extends 'home_base.html' %}
+{% extends 'base.html' %}
 
-{% block title_block %}
-    Order Confirmation
-{% endblock title_block %}
+{% block title_block %}Order Confirmed: SnatchIt{% endblock %}
 
 {% block main_block %}
-    <h1 class="text-center">Your Orders</h1>
+<section class="sn-section">
+  <div class="wrap" style="max-width: 820px;">
+    <div class="sn-form-card sn-stack-5">
+      <div class="sn-stack-2">
+        <span class="sn-status sn-status--Delivered" style="width: fit-content;">Confirmed</span>
+        <h1>Order #{{ order.order_id|default("Placed") }} received</h1>
+        <p class="muted">Thank you for shopping with SnatchIt. Your order is queued for dispatch.</p>
+      </div>
 
-    {% if orders %}
-        <ul>
-        {% for order in orders %}
-            <li>
-                <strong>Product:</strong> {{ order.product.name }} <br>
-                <strong>Status:</strong> {{ order.status }} <br>
-                <strong>Quantity:</strong> {{ order.quantity }} <br>
-                <strong>Total:</strong> Rs. {{ order.product.price * order.quantity }}
-            </li>
+      <div class="sn-form-grid">
+        <div>
+          <span class="t-label muted">Shipping Address</span>
+          <p>{{ order.address }}</p>
+        </div>
+        <div>
+          <span class="t-label muted">Payment Method</span>
+          <p>{{ order.payment_method }}</p>
+        </div>
+      </div>
+
+      <ul class="rows">
+        {% for item in order['items'] %}
+        <li>
+          <span class="rows__name">
+            {{ item.title }}
+            <small class="muted" style="display: block;">{{ item.quantity }} &times; ₹{{ "%.2f"|format(item.price) }}</small>
+          </span>
+          <span class="rows__value"><strong>₹{{ "%.2f"|format(item.total_price) }}</strong></span>
+        </li>
         {% endfor %}
-        </ul>
-    {% else %}
-        <p>You have no orders yet.</p>
-    {% endif %}
+      </ul>
+
+      <div class="sn-row-between">
+        <span class="t-lead">Total Paid</span>
+        <span class="t-stat">₹{{ "%.2f"|format(order.total) }}</span>
+      </div>
+
+      <div class="btn-row">
+        <a href="{{ url_for('orders') }}" class="btn btn--primary">View order history</a>
+        <a href="{{ url_for('product') }}" class="btn btn--secondary">Continue shopping</a>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

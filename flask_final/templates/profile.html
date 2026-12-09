@@ -1,21 +1,46 @@
-<!-- profile.html -->
 {% extends 'base.html' %}
 
-
-{% block title_block %}Profile Page{% endblock %}
-
+{% block title_block %}Your Profile: SnatchIt{% endblock %}
 
 {% block main_block %}
-<h2>Profile of {{ current_user.name }}</h2>
-<hr>
-<div class="container">
-    <p><strong>Name:</strong> {{ current_user.name }}</p>
-    <p><strong>Email:</strong> {{ current_user.email }}</p>
-    <p><strong>Role:</strong> {{ current_user.role }}</p>
-</div>
-<hr>
-<a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
-<a href="{{ url_for('product') }}" class="btn btn-success">products</a>
-<a href="{{ url_for('index' ) }}" class="btn btn-info">Back to Home</a>
+<section class="sn-section">
+  <div class="wrap">
+    <div class="sn-auth-shell">
+      <div class="sn-form-card sn-stack-4" style="text-align: center;">
+        <div style="display: flex; justify-content: center;">
+          <div class="sn-avatar">
+            {% if current_user.avatar_url %}
+            <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}">
+            {% else %}
+            {{ current_user.name[:1]|upper }}
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          <h2>{{ current_user.name }}</h2>
+          <p class="t-small muted">@{{ current_user.username or current_user.email }} &middot; {{ current_user.role_label }}</p>
+        </div>
+        <div class="sn-stack-2">
+          <a href="{{ url_for('edit_profile') }}" class="btn btn--primary">Edit profile</a>
+          <a href="{{ url_for('orders') }}" class="btn btn--secondary">View order history ({{ order_count }})</a>
+          <a href="{{ url_for('logout') }}" class="link t-small" style="justify-content: center; margin-top: 8px;">Sign out</a>
+        </div>
+      </div>
 
+      <div class="sn-form-card" style="background: var(--bg);">
+        <h1 style="margin-bottom: var(--s-5);">Account Profile</h1>
+        <ul class="rows">
+          <li><span class="rows__name">Full Name</span><span class="rows__value">{{ current_user.name }}</span></li>
+          <li><span class="rows__name">Username</span><span class="rows__value">@{{ current_user.username or "—" }}</span></li>
+          <li><span class="rows__name">Email</span><span class="rows__value">{{ current_user.email }}</span></li>
+          <li><span class="rows__name">Role</span><span class="rows__value">{{ current_user.role_label }}</span></li>
+          <li><span class="rows__name">Phone</span><span class="rows__value">{{ current_user.phone or "—" }}</span></li>
+          <li><span class="rows__name">Date of Birth</span><span class="rows__value">{{ current_user.dob.strftime('%b %d, %Y') if current_user.dob else "—" }}</span></li>
+          <li><span class="rows__name">Gender</span><span class="rows__value">{{ current_user.gender or "—" }}</span></li>
+          <li><span class="rows__name">Address</span><span class="rows__value">{{ current_user.address or "—" }}</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

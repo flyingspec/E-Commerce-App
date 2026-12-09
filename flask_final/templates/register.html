@@ -1,221 +1,146 @@
 {% extends 'base.html' %}
 
-{% block title_block %}Sign Up Page{% endblock %}
+{% block title_block %}Create Account: SnatchIt{% endblock %}
 
 {% block main_block %}
-<div class="signup-container">
-    <div class="signup-box">
-        <h2>Welcome!</h2>
-        <p>Create your account to get started</p>
-        <form action="{{ url_for('register') }}" method="POST">
-            <div class="input-group">
-                <input type="text" name="name" placeholder="Full Name" required>
-            </div>
-            <div class="input-group">
-                <input type="email" name="email" placeholder="Email" required>
-            </div>
-            <div class="input-group">
-                <input type="password" name="password" placeholder="Password" required>
-                <span class="toggle-password">👁️</span>
-            </div>
-            <div class="input-group">
-                <input type="password" name="confirm_password" placeholder="Confirm Password" required>
-            </div>
-            
-            <button type="submit" class="btn-signup">Sign Up</button>
-        </form>
-        <p>Already have an account? <a href="{{ url_for('login') }}">Sign In</a></p>
-        <div class="privacy-container">
-            <a href="#" class="privacy-link">Privacy & Security</a>
-            <div class="privacy-box">
-                <h3>🔒 Privacy & Security</h3>
-                <ul>
-                    <li>✅ Your data is encrypted and stored securely.</li>
-                    <li>✅ We do not share your personal information.</li>
-                    <li>✅ Use strong passwords and enable 2FA.</li>
-                    <li>✅ Beware of phishing emails and scams.</li>
-                </ul>
-            </div>
+<section class="sn-section">
+  <div class="wrap">
+    <div class="sn-auth-shell">
+      <div class="sn-auth-aside">
+        <p class="t-label">New Membership</p>
+        <h1>Join SnatchIt</h1>
+        <p>Create your account to place orders, track deliveries, leave product reviews, and keep your shipping details ready at checkout.</p>
+        <div class="sn-stack-2" style="margin-top: var(--s-4);">
+          <p class="t-small">Already registered?</p>
+          <a href="{{ url_for('login') }}" class="link" style="color: var(--p-inv-ink);">Sign in instead</a>
         </div>
+      </div>
+
+      <div class="sn-form-card">
+        <h2 style="margin-bottom: var(--s-4);">Account Details</h2>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('register') }}" class="sn-stack-4" id="registerForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div style="display: flex; align-items: center; gap: var(--s-4);">
+            <div class="sn-avatar" id="avatarCircle">
+              <span id="initialPreview">S</span>
+              <img id="imagePreview" src="" alt="Preview" style="display: none;">
+            </div>
+            <div class="sn-field" style="flex: 1;">
+              <label for="profilePicture">Profile Photo (optional)</label>
+              <input id="profilePicture" type="file" name="profile_image" accept="image/*">
+            </div>
+          </div>
+
+          <div class="sn-form-grid">
+            <div class="sn-field">
+              <label for="fullName">Full Name</label>
+              <input id="fullName" type="text" name="full_name" autocomplete="name" required placeholder="Full name">
+            </div>
+            <div class="sn-field">
+              <label for="username">Username</label>
+              <input id="username" type="text" name="username" autocomplete="username" required placeholder="Unique username">
+            </div>
+            <div class="sn-field">
+              <label for="email">Email Address</label>
+              <input id="email" type="email" name="email" autocomplete="email" required placeholder="name@example.com">
+            </div>
+            <div class="sn-field">
+              <label for="phone">Phone Number</label>
+              <input id="phone" type="tel" name="phone" autocomplete="tel" minlength="10" required placeholder="10-digit number">
+            </div>
+            <div class="sn-field">
+              <label for="dob">Date of Birth (13+)</label>
+              <input id="dob" type="date" name="dob" required>
+            </div>
+            <div class="sn-field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+            </div>
+            <div class="sn-field sn-full">
+              <label for="address">Shipping Address</label>
+              <textarea id="address" name="address" rows="2" placeholder="Street, area, and city"></textarea>
+            </div>
+            <div class="sn-field">
+              <label for="password">Password (8+ characters)</label>
+              <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required placeholder="Create password">
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;">
+                <span class="sn-req" id="req-len">8+ chars</span>
+                <span class="sn-req" id="req-upper">A-Z</span>
+                <span class="sn-req" id="req-num">0-9</span>
+              </div>
+            </div>
+            <div class="sn-field">
+              <label for="confirmPassword">Confirm Password</label>
+              <input id="confirmPassword" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required placeholder="Repeat password">
+              <span id="matchHint" class="t-label muted"></span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn--primary" id="registerBtn">Create account</button>
+            <a href="{{ url_for('login') }}" class="btn btn--secondary">Sign in</a>
+          </div>
+        </form>
+      </div>
     </div>
-    <div class="image-container">
-        <img src="static/images/new.png" alt="Signup Image" class="signup-image">
-    </div>
-</div>
+  </div>
+</section>
+{% endblock %}
 
-<style>
-    .privacy-container {
-    position: relative;
-    text-align: center;
-    margin-top: 15px;
-}
-
-.privacy-link {
-    color: #4265ed;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    display: inline-block;
-    position: relative;
-}
-
-.privacy-box {
-    position: absolute;
-    left: 50%;
-    bottom: 30px; /* Opens UPWARD */
-    transform: translateX(-50%);
-    width: 320px;
-    background: rgba(0, 0, 0, 0.9);
-    color: white;
-    padding: 15px;
-    border-radius: 10px;
-    display: none;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    text-align: left;
-    font-size: 14px;
-    z-index: 100;
-}
-
-.privacy-box h3 {
-    margin: 0;
-    font-size: 16px;
-    text-align: center;
-}
-
-.privacy-box ul {
-    padding: 0;
-    margin: 10px 0 0 0;
-    list-style: none;
-}
-
-.privacy-box li {
-    margin-bottom: 5px;
-}
-
-/* Show box on hover */
-.privacy-container:hover .privacy-box {
-    display: block;
-}
-
-/* Ensures it stays visible above everything */
-.privacy-box {
-    z-index: 9999;
-}
-
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
-
-    body {
-        font-family: Arial, sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        background: linear-gradient(135deg, #faaaf6, #b6e1f6);
-        padding: 20px;
-    }
-
-    .signup-container {
-        display: flex;
-        width: 800px;
-        max-width: 100%;
-        box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
-        border-radius: 10px;
-        overflow: hidden;
-        background: #fff;
-    }
-
-    .signup-box {
-        width: 50%;
-        padding: 40px;
-    }
-
-    .image-container {
-        width: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #faaaf6, #b6e1f6);
-        padding: 20px;
-    }
-
-    .signup-image {
-        max-width: 100%;
-        height: auto;
-    }
-
-    .input-group {
-        position: relative;
-        margin-bottom: 15px;
-    }
-
-    input, select {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        font-size: 16px;
-    }
-
-    .toggle-password {
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        cursor: pointer;
-    }
-
-    .btn-signup {
-        width: 100%;
-        padding: 10px;
-        background: #4265ed;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        font-size: 18px;
-        cursor: pointer;
-    }
-
-    /* RESPONSIVE STYLES */
-    @media (max-width: 768px) {
-        .signup-container {
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-        }
-
-        .signup-box {
-            width: 100%;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .image-container {
-            display: none; /* Hides image on smaller screens */
-        }
-    }
-</style>
+{% block extra_js %}
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const togglePasswordIcons = document.querySelectorAll(".toggle-password");
+(function () {
+  const fullName = document.getElementById('fullName');
+  const initial = document.getElementById('initialPreview');
+  const picInput = document.getElementById('profilePicture');
+  const imgPrev = document.getElementById('imagePreview');
+  const pwd = document.getElementById('password');
+  const cpwd = document.getElementById('confirmPassword');
+  const matchHint = document.getElementById('matchHint');
+  const dob = document.getElementById('dob');
 
-        togglePasswordIcons.forEach(icon => {
-            icon.addEventListener("click", function () {
-                let inputField = this.previousElementSibling;
-                if (inputField.type === "password") {
-                    inputField.type = "text";
-                    this.textContent = "🔒"; // Change icon to lock
-                } else {
-                    inputField.type = "password";
-                    this.textContent = "👁️"; // Change back to eye
-                }
-            });
-        });
-    });
+  if (dob) {
+    const today = new Date();
+    const max13 = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
+    dob.max = max13.toISOString().split('T')[0];
+  }
+
+  fullName?.addEventListener('input', () => {
+    const v = fullName.value.trim();
+    if (v) initial.textContent = v.charAt(0).toUpperCase();
+  });
+
+  picInput?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      imgPrev.src = ev.target.result;
+      imgPrev.style.display = 'block';
+      initial.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  pwd?.addEventListener('input', () => {
+    const v = pwd.value;
+    document.getElementById('req-len')?.classList.toggle('is-valid', v.length >= 8);
+    document.getElementById('req-upper')?.classList.toggle('is-valid', /[A-Z]/.test(v));
+    document.getElementById('req-num')?.classList.toggle('is-valid', /[0-9]/.test(v));
+  });
+
+  cpwd?.addEventListener('input', () => {
+    if (!cpwd.value) { matchHint.textContent = ''; return; }
+    matchHint.textContent = pwd.value === cpwd.value ? 'Passwords match' : 'Passwords do not match';
+  });
+})();
 </script>
-
 {% endblock %}

@@ -1,149 +1,79 @@
-{% extends 'home_base.html' %}
+{% extends 'base.html' %}
+
+{% block title_block %}{{ selected_category_label }}: SnatchIt Catalog{% endblock %}
 
 {% block main_block %}
-
-<div class="container">
-    <div class="header">
-        <div class="title">Products</div>
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <div>
+        <p class="t-label muted">Catalog</p>
+        <h1>{{ selected_category_label }}</h1>
+        <p>{{ products|length }} product{{ '' if products|length == 1 else 's' }} available</p>
+      </div>
+      {% if current_user.is_authenticated and current_user.is_admin_or_brand %}
+      <a href="{{ url_for('add_product') }}" class="btn btn--primary">Add new product</a>
+      {% endif %}
     </div>
 
-    {% if current_user.role == 'admin' %}
-    <!-- Admin Section: Add Product Form -->
-    <div class="admin-section">
-        <a href="{{ url_for('product') }}" class="btn btn-primary">Add New Product</a>
+    <div class="sn-toolbar">
+      <div class="sn-pills">
+        <a class="sn-pill-link {% if not selected_category %}is-active{% endif %}" href="{{ url_for('product', q=query) if query else url_for('product') }}">All</a>
+        {% for slug, label in categories %}
+        <a class="sn-pill-link {% if selected_category == slug %}is-active{% endif %}" href="{{ url_for('product', category=slug, q=query) if query else url_for('product', category=slug) }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+
+      <form method="get" action="{{ url_for('product') }}" class="sn-inline-form">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <input class="sn-input" style="min-height: 40px; width: 200px;" type="text" name="q" value="{{ query }}" placeholder="Search items..." aria-label="Search items">
+        <select class="sn-select" style="min-height: 40px; width: auto;" name="sort" aria-label="Sort products" onchange="this.form.submit()">
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+        </select>
+        <button type="submit" class="btn btn--secondary btn--sm">Apply</button>
+      </form>
+    </div>
+
+    {% if products %}
+    <div class="sn-product-grid">
+      {% for product in products %}
+      <article class="sn-product-card">
+        <a class="sn-product-card__media" href="{{ url_for('product_detail', product_id=product.id) }}">
+          <img src="{{ product.display_image_url }}" alt="{{ product.name }}" loading="lazy">
+        </a>
+        <div class="sn-product-card__body">
+          <div class="sn-product-card__top">
+            <h2 class="sn-product-card__title"><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h2>
+            <span class="sn-product-card__price">₹{{ "%.2f"|format(product.price) }}</span>
+          </div>
+          <p class="sn-product-card__desc">{{ product.description }}</p>
+          <div class="sn-product-card__foot">
+            <span class="t-label muted">{{ product.category_label }} &middot; {% if product.stock > 0 %}{{ product.stock }} left{% else %}Out of stock{% endif %}</span>
+            {% if product.stock > 0 %}
+            <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="btn btn--primary btn--sm">Add to cart</button>
+            </form>
+            {% else %}
+            <a class="link t-small" href="{{ url_for('product_detail', product_id=product.id) }}">Details</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sn-form-card">
+      <h3>No products match your criteria</h3>
+      <p class="muted" style="margin-top: 8px;">Try clearing the search query or picking another department.</p>
+      <div class="btn-row" style="margin-top: 16px;">
+        <a class="btn btn--primary" href="{{ url_for('product') }}">View all products</a>
+      </div>
     </div>
     {% endif %}
-
-
-    <div class="listProduct">
-        {% for product in products %}
-        <div class="item">
-            <img src="{{ product.image_url }}" alt="{{ product.name }}">
-            <h2>{{ product.name }}</h2>
-            <div class="price">Rs.{{ product.price }}</div>
-            <p>{{ product.description }}</p>
-
-            {% if current_user.role == 'user' %}
-                <!-- User Section: Add Product to Cart -->
-                <form method="POST" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                    <button type="submit" class="addCart">Add to Cart</button>
-                </form>
-            {% elif current_user.role == 'admin' %}
-                <!-- Admin Section: Edit Product -->
-                <a href="{{ url_for('update_product', product_id=product.id) }}" class="btn btn-warning">Edit</a>
-                
-                <!-- Admin Section: Delete Product -->
-                <form method="POST" action="{{ url_for('delete_product', product_id=product.id) }}" style="display:inline;">
-                    <button type="submit" class="btn btn-danger">Delete</button>
-                </form>
-            {% endif %}
-        </div>
-        {% endfor %}
-    </div>
-</div>
-
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap');
-
-    body {
-        font-family: "Fredoka", serif;
-        margin: 0;
-    }
-
-    .container {
-        width: 900px;
-        max-width: 90vw;
-        margin: auto;
-        text-align: center;
-        padding-top: 10px;
-        transition: transform .5s;
-    }
-
-    .header .title {
-        text-align: center;
-        font-weight: 800;
-        font-size: 50px;
-    }
-
-    .listProduct {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 30px;
-        margin-bottom: 20px;
-    }
-
-    .listProduct .item {
-        background-color: #eeeee6;
-        padding: 20px;
-        border-radius: 20px;
-    }
-
-    .listProduct .item img {
-        width: 90%;
-        /* filter: drop-shadow(0 50px 20px #0009); */
-        margin-bottom: 20px;
-    }
-
-    .listProduct .item h2 {
-        font-weight: 500;
-        font-size: large;
-    }
-
-    .listProduct .item .price {
-        letter-spacing: 7px;
-        font-size: small;
-    }
-
-    .listProduct .item button {
-        background-color: #353432;
-        cursor: pointer;
-        color: #eee;
-        padding: 5px 10px;
-        border-radius: 20px;
-        margin-top: 10px;
-        border: none;
-    }
-
-    .admin-section {
-        margin-bottom: 20px;
-        text-align: right;
-    }
-
-    .admin-section .btn {
-        background-color: #353432;
-        color: #fff;
-        padding: 10px 20px;
-        border-radius: 5px;
-        text-decoration: none;
-    }
-
-    .admin-section .btn:hover {
-        background-color: #444;
-    }
-
-    .btn-warning {
-        background-color: #f39c12;
-        color: white;
-        padding: 10px 20px;
-        border-radius: 5px;
-        text-decoration: none;
-    }
-
-    .btn-warning:hover {
-        background-color: #e67e22;
-    }
-
-    .btn-danger {
-        background-color: #e74c3c;
-        color: white;
-        padding: 10px 20px;
-        border-radius: 5px;
-        border: none;
-    }
-
-    .btn-danger:hover {
-        background-color: #c0392b;
-    }
-</style>
-
+  </div>
+</section>
 {% endblock %}

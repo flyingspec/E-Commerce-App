@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title_block %}Edit Profile: SnatchIt{% endblock %}
+
+{% block main_block %}
+<section class="sn-section">
+  <div class="wrap" style="max-width: 760px;">
+    <div class="section-head">
+      <p class="t-label muted">Account Settings</p>
+      <h1>Edit Profile</h1>
+    </div>
+
+    <div class="sn-form-card">
+      <form method="post" enctype="multipart/form-data" class="sn-stack-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="display: flex; align-items: center; gap: var(--s-4);">
+          <div class="sn-avatar">
+            {% if current_user.avatar_url %}
+            <img id="editAvatarImg" src="{{ current_user.avatar_url }}" alt="Profile">
+            {% else %}
+            <span id="editAvatarInit">{{ current_user.name[:1]|upper }}</span>
+            <img id="editAvatarImg" src="" alt="Preview" style="display: none;">
+            {% endif %}
+          </div>
+          <div class="sn-field" style="flex: 1;">
+            <label for="profile_image_upload">Change Profile Photo</label>
+            <input id="profile_image_upload" type="file" name="profile_image" accept="image/*">
+          </div>
+        </div>
+
+        <div class="sn-form-grid">
+          <div class="sn-field">
+            <label for="first_name">Full Name</label>
+            <input id="first_name" type="text" name="first_name" value="{{ current_user.name }}" required>
+          </div>
+          <div class="sn-field">
+            <label for="email">Email Address</label>
+            <input id="email" type="email" name="email" value="{{ current_user.email }}" required>
+          </div>
+          <div class="sn-field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" type="tel" name="phone" value="{{ current_user.phone or '' }}">
+          </div>
+          <div class="sn-field">
+            <label for="dob">Date of Birth</label>
+            <input id="dob" type="date" name="dob" value="{{ current_user.dob.strftime('%Y-%m-%d') if current_user.dob else '' }}">
+          </div>
+          <div class="sn-field sn-full">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option value="">Select gender</option>
+              <option value="Male" {% if current_user.gender == 'Male' %}selected{% endif %}>Male</option>
+              <option value="Female" {% if current_user.gender == 'Female' %}selected{% endif %}>Female</option>
+              <option value="Non-binary" {% if current_user.gender == 'Non-binary' %}selected{% endif %}>Non-binary</option>
+              <option value="Other" {% if current_user.gender == 'Other' %}selected{% endif %}>Other</option>
+              <option value="Prefer not to say" {% if current_user.gender == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+            </select>
+          </div>
+          <div class="sn-field sn-full">
+            <label for="address">Shipping Address</label>
+            <textarea id="address" name="address" rows="3">{{ current_user.address or '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn--primary">Save changes</button>
+          <a href="{{ url_for('profile') }}" class="btn btn--secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('profile_image_upload')?.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = document.getElementById('editAvatarImg');
+    const init = document.getElementById('editAvatarInit');
+    if (img) { img.src = ev.target.result; img.style.display = 'block'; }
+    if (init) init.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}

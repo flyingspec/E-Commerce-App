@@ -1,75 +1,200 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-type="product" data-radius="soft" data-buttons="block" data-motion>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title_block %} {% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            text-align: center;
-            background: #FFE6EA;
-            font-family: 'Inter', sans-serif;
-        }
-
-        header {
-            height: 10vh;
-            background: #fbb8c8;
-            padding: 20px 0;
-            font-family: 'Playfair Display', serif;
-        }
-
-        header h1 {
-            font-size: 32px;
-            font-weight: bold;
-            color: #222;
-        }
-
-        footer {
-            height: 10vh;
-            background: #fbb8c8;
-            padding: 10px 0;
-            font-size: 16px;
-            color: #444;
-            bottom: 0;
-            top: auto;
-        }
-    </style>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title_block %}SnatchIt: curated apparel and home goods{% endblock %}</title>
+  <meta name="description" content="Curated menswear, womenswear, kids apparel, canvas footwear, and ceramic home goods from SnatchIt.">
+  <meta name="site-kind" content="other">
+  <meta name="page-type" content="product">
+  <meta name="theme-color" content="#e5e1d8">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SnatchIt: curated apparel and home goods">
+  <meta property="og:description" content="Small-batch clothing, footwear, and stoneware objects stocked in New Delhi and Mumbai.">
+  <meta property="og:image" content="{{ url_for('static', filename='assets/img/photo-f76601144-960.webp') }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23456f3a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Figtree:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/motion/motion.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/layout/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/icons/icon.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/snatchit-app.css') }}?v=20261210">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+  <link rel="modulepreload" href="{{ url_for('static', filename='assets/moments/moments.js') }}">
+  <link rel="modulepreload" href="{{ url_for('static', filename='assets/moments/lib.js') }}">
+  <link rel="modulepreload" href="{{ url_for('static', filename='assets/moments/word-highlight/moment.js') }}">
+  {% block extra_css %}{% endblock %}
 </head>
 <body>
-
-   
-
-    <!-- Page Specific content -->
-    <main>
-
-        <!-- Flash Message Display -->
-        {% for category,messages in get_flashed_messages(with_categories=True) %}
-
-        <div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
-            {{messages}}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  <header class="nav nav--split">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#top">Skip to content</a>
+      <a class="nav__logo" href="{{ url_for('home') }}">
+        <span class="mark mark--initial" aria-hidden="true"></span>SnatchIt
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <div class="nav__item">
+          <a class="nav__link" href="{{ url_for('product') }}">
+            Shop
+            <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <div class="nav__menu">
+            <div class="wrap grid">
+              <div class="menu-col span-3">
+                <p class="t-label">Apparel</p>
+                <a href="{{ url_for('category_view', category='men') }}">Men<span>Shirts, denim, outerwear</span></a>
+                <a href="{{ url_for('category_view', category='women') }}">Women<span>Knitwear and linen dresses</span></a>
+                <a href="{{ url_for('category_view', category='kids') }}">Kids<span>Organic cotton everyday wear</span></a>
+              </div>
+              <div class="menu-col span-3">
+                <p class="t-label">Footwear &amp; Home</p>
+                <a href="{{ url_for('category_view', category='shoes') }}">Shoes<span>Canvas sneakers and runners</span></a>
+                <a href="{{ url_for('category_view', category='home') }}">Home &amp; Living<span>Stoneware and table vessels</span></a>
+                <a href="{{ url_for('product') }}">All Products<span>Full catalog search and filters</span></a>
+              </div>
+              <a class="menu-card span-4 start-8" href="{{ url_for('category_view', category='shoes') }}">
+                <div class="panel">
+                  <img class="frame__img" src="{{ url_for('static', filename='assets/img/photo-f54842206-960.webp') }}" srcset="{{ url_for('static', filename='assets/img/photo-f54842206-500.webp') }} 500w, {{ url_for('static', filename='assets/img/photo-f54842206-960.webp') }} 960w" sizes="(max-width: 1023px) 90vw, 410px" width="960" height="881" alt="Trail Ridge Running Shoes" loading="lazy">
+                </div>
+                <span class="t-card">Footwear Collection</span>
+                <span class="t-small muted">Vulcanized court sneakers and trail runners</span>
+              </a>
+            </div>
+          </div>
         </div>
+        <div class="nav__item"><a class="nav__link" href="{{ url_for('index') }}">Storefront</a></div>
+        <div class="nav__item"><a class="nav__link" href="{{ url_for('about') }}">About</a></div>
+        <div class="nav__item"><a class="nav__link" href="{{ url_for('contact') }}">Contact</a></div>
+        {% if current_user.is_authenticated and current_user.is_admin_or_brand %}
+        <div class="nav__item"><a class="nav__link" href="{{ url_for('admin_dashboard') }}">Studio</a></div>
+        {% endif %}
+      </nav>
 
+      <div class="nav__actions">
+        <a class="nav__link" href="{{ url_for('product') }}">Search</a>
+
+        {% if current_user.is_authenticated %}
+          <a class="nav__link sn-cart-link" href="{{ url_for('cart') }}">
+            Cart
+            <span class="sn-cart-badge">{{ nav_cart_count|default(0) }}</span>
+          </a>
+          <a class="nav__link" href="{{ url_for('orders') }}">Orders</a>
+          <a class="nav__link" href="{{ url_for('profile') }}">Profile</a>
+          <a class="btn btn--primary" href="{{ url_for('logout') }}">Sign out</a>
+        {% else %}
+          <a class="nav__link" href="{{ url_for('login') }}">Sign in</a>
+          <a class="btn btn--primary" href="{{ url_for('register') }}">Create account</a>
+        {% endif %}
+      </div>
+
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  {% block page_shell %}
+  <main id="top" class="sn-page">
+    {% with flashed = get_flashed_messages(with_categories=True) %}
+      {% if flashed %}
+      <div class="wrap sn-alerts" role="status" aria-live="polite">
+        {% for category, message in flashed %}
+        <div class="sn-alert sn-alert--{{ category }}">
+          <span>{{ message }}</span>
+          <button type="button" class="sn-alert__close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+        </div>
         {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block main_block %}{% endblock %}
+  </main>
+  {% endblock %}
 
-        {% block main_block %}
+  <footer class="footer closing" id="contact-footer" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="closing__cta close--word">
+        <div class="section-head--split">
+          <div>
+            <h2 id="close-h">Browse the full catalog</h2>
+            <p class="t-lead">Orders from ₹1,499 ship across India within two business days.</p>
+          </div>
+          <a class="btn btn--primary" href="{{ url_for('product') }}">
+            Shop catalog
+            <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+          </a>
+        </div>
+        <p class="close__word" aria-hidden="true">SnatchIt</p>
+      </div>
 
-        {% endblock %}
+      <div class="closing__links">
+        <div class="grid">
+          <div class="span-4 stack-4">
+            <a class="nav__logo" href="{{ url_for('home') }}"><span class="mark mark--initial" aria-hidden="true"></span>SnatchIt</a>
+            <p class="footer__lede">Apparel, footwear, and stoneware stocked in New Delhi and Mumbai.</p>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Categories</h3>
+            <ul>
+              <li><a href="{{ url_for('category_view', category='men') }}">Men</a></li>
+              <li><a href="{{ url_for('category_view', category='women') }}">Women</a></li>
+              <li><a href="{{ url_for('category_view', category='kids') }}">Kids</a></li>
+              <li><a href="{{ url_for('category_view', category='shoes') }}">Shoes</a></li>
+              <li><a href="{{ url_for('category_view', category='home') }}">Home &amp; Living</a></li>
+            </ul>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Account</h3>
+            <ul>
+              {% if current_user.is_authenticated %}
+              <li><a href="{{ url_for('profile') }}">Profile</a></li>
+              <li><a href="{{ url_for('cart') }}">Cart</a></li>
+              <li><a href="{{ url_for('orders') }}">Order history</a></li>
+              {% else %}
+              <li><a href="{{ url_for('login') }}">Sign in</a></li>
+              <li><a href="{{ url_for('register') }}">Create account</a></li>
+              {% endif %}
+            </ul>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Company</h3>
+            <ul>
+              <li><a href="{{ url_for('about') }}">About SnatchIt</a></li>
+              <li><a href="{{ url_for('contact') }}">Contact</a></li>
+              <li><a href="{{ url_for('feedback_form') }}">Share feedback</a></li>
+              {% if current_user.is_authenticated and current_user.is_admin_or_brand %}
+              <li><a href="{{ url_for('view_feedbacks') }}">View feedbacks</a></li>
+              {% endif %}
+            </ul>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Studio</h3>
+            <ul>
+              {% if current_user.is_authenticated and current_user.is_admin_or_brand %}
+              <li><a href="{{ url_for('admin_dashboard') }}">Manage catalog</a></li>
+              <li><a href="{{ url_for('admin_orders') }}">Manage orders</a></li>
+              {% else %}
+              <li><a href="{{ url_for('index') }}">Storefront</a></li>
+              <li><a href="{{ url_for('product') }}">All products</a></li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+        <div class="footer__legal">
+          <span>&copy; 2026 SnatchIt</span>
+          <span>Photographs via Wikimedia Commons (CC0 / CC BY / CC BY-SA)</span>
+        </div>
+      </div>
+    </div>
+  </footer>
 
-    </main>
-
-    <!-- Footer -->
-   
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        crossorigin="anonymous"></script>
+  <script type="module" src="{{ url_for('static', filename='assets/system.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='assets/motion/motion.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='assets/layout/layout.js') }}"></script>
+  {% block extra_js %}{% endblock %}
 </body>
-
 </html>

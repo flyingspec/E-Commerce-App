@@ -13,4 +13,12 @@ instance/
 # Django 
 db.sqlite3 
 media/ 
+staticfiles/
 # static/ 
+
+# Taste visual verification & agent scratch
+.taste-skill/
+.kilo/
+.pytest_cache/
+
+

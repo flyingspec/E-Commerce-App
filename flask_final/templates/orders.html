@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title_block %}Order History: SnatchIt{% endblock %}
+
+{% block main_block %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <div>
+        <p class="t-label muted">{% if current_user.is_admin_or_brand %}Operations{% else %}Your Account{% endif %}</p>
+        <h1>{% if current_user.is_admin_or_brand %}All Customer Orders{% else %}Order History{% endif %}</h1>
+      </div>
+      <a href="{{ url_for('product') }}" class="btn btn--secondary">Shop catalog</a>
+    </div>
+
+    {% if orders %}
+    <div class="sn-stack-5">
+      {% for order in orders %}
+      <article class="sn-form-card sn-stack-4" style="background: var(--bg);">
+        <div class="sn-row-between">
+          <div>
+            <h2>Order #{{ order.id }}</h2>
+            <p class="t-small muted">
+              Placed {{ order.date_ordered.strftime('%b %d, %Y') if order.date_ordered else '' }} &middot; Customer: {{ order.user.name }} &middot; {{ order.payment_method }}
+            </p>
+          </div>
+          <span class="sn-status sn-status--{{ order.status }}">{{ order.status }}</span>
+        </div>
+
+        {% if order.address %}
+        <p class="t-small"><strong>Shipping to:</strong> {{ order.address }}</p>
+        {% endif %}
+
+        <div class="sn-table-wrap">
+          <table class="sn-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if order.items %}
+                {% for item in order.items %}
+                <tr>
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                      {% if item.product_image %}<img class="sn-thumb" src="{{ item.product_image }}" alt="{{ item.product_name }}">{% endif %}
+                      <span>{{ item.product_name }}</span>
+                    </div>
+                  </td>
+                  <td>{{ item.quantity }}</td>
+                  <td>₹{{ "%.2f"|format(item.price) }}</td>
+                  <td><strong>₹{{ "%.2f"|format(item.total_price) }}</strong></td>
+                </tr>
+                {% endfor %}
+              {% elif order.product %}
+                <tr>
+                  <td>{{ order.product.name }}</td>
+                  <td>{{ order.quantity }}</td>
+                  <td>₹{{ "%.2f"|format(order.product.price) }}</td>
+                  <td><strong>₹{{ "%.2f"|format(order.product.price * (order.quantity or 1)) }}</strong></td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sn-row-between">
+          <div>
+            <span class="t-label muted">Order Total</span>
+            <p class="t-h3">₹{{ "%.2f"|format(order.total) }}</p>
+          </div>
+
+          {% if current_user.is_admin_or_brand %}
+          <form method="post" action="{{ url_for('change_order_status', order_id=order.id) }}" class="sn-inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="orders">
+            <select name="status" class="sn-select" style="min-height: 40px; width: auto;" aria-label="Order status for #{{ order.id }}">
+              {% for status_value in order_statuses %}
+              <option value="{{ status_value }}" {% if order.status == status_value %}selected{% endif %}>{{ status_value }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn--primary btn--sm">Update status</button>
+          </form>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sn-form-card sn-stack-3">
+      <h2>No orders yet</h2>
+      <p class="muted">When you place an order, you can track its fulfillment status here.</p>
+      <div>
+        <a href="{{ url_for('product') }}" class="btn btn--primary">Start shopping</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

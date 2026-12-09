@@ -1,74 +1,123 @@
 
 
-import requests
-from django.shortcuts import render, redirect
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_protect
-from django.contrib import messages 
-from django.contrib.auth.decorators import login_required
+import logging
+import os
 
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden, JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.csrf import csrf_protect
+import requests
+
+from .models import Feedback
+
+logger = logging.getLogger(__name__)
+
+
+def _can_view_feedback(user):
+    return user.is_authenticated and (
+        user.is_superuser
+        or user.is_staff
+        or user.groups.filter(name__in=['Admin', 'Approved Brand', 'Approved Brands']).exists()
+    )
 
 
 @csrf_protect
 def submit_feedback(request):
-    if request.method == "POST":
-        feedback_data = {
-            'name': request.POST.get('name'),
-            'email': request.POST.get('email'),
-            'order_id': request.POST.get('order_id', ''),
-            'shopping_experience': request.POST.get('shopping_experience'),
-            'product_quality': request.POST.get('product_quality'),
-            'liked_aspects': request.POST.getlist('liked_aspects'),
-            'suggestion': request.POST.get('suggestion'),
-            'purchase_frequency': request.POST.get('purchase_frequency'),
-            'recommendation': request.POST.get('recommendation')
-        }
-        
-        
+    if request.method != 'POST':
+        return redirect('feedback_form')
+
+    name = (request.POST.get('name') or '').strip()
+    email = (request.POST.get('email') or '').strip()
+    order_id = (request.POST.get('order_id') or '').strip()
+    shopping_experience = (request.POST.get('shopping_experience') or '').strip()
+    product_quality = (request.POST.get('product_quality') or '').strip()
+    liked_aspects = request.POST.getlist('liked_aspects')
+    improvement_areas = request.POST.getlist('improvement_areas')
+    suggestion = (request.POST.get('suggestion') or '').strip()
+    purchase_frequency = (request.POST.get('purchase_frequency') or '').strip()
+    recommendation = (request.POST.get('recommendation') or '').strip()
+
+    if not name or not email or not shopping_experience or not product_quality or not suggestion:
+        messages.error(request, 'Please complete all required feedback fields.')
+        return redirect('feedback_form')
+
+    Feedback.objects.create(
+        name=name,
+        email=email,
+        order_id=order_id,
+        shopping_experience=shopping_experience,
+        product_quality=product_quality,
+        liked_aspects=', '.join(liked_aspects),
+        improvement_areas=', '.join(improvement_areas),
+        purchase_frequency=purchase_frequency,
+        recommendation=recommendation,
+        suggestion=suggestion,
+    )
+
+    flask_api_url = os.environ.get('FLASK_API_URL', '').strip().rstrip('/')
+    if flask_api_url:
         try:
-            response = requests.post(
-                "http://127.0.0.1:5000/api/feedback",  
-                data=feedback_data
+            requests.post(
+                f'{flask_api_url}/api/feedback',
+                data={
+                    'name': name,
+                    'email': email,
+                    'order_id': order_id,
+                    'shopping_experience': shopping_experience,
+                    'product_quality': product_quality,
+                    'liked_aspects': liked_aspects,
+                    'improvement_areas': improvement_areas,
+                    'purchase_frequency': purchase_frequency,
+                    'recommendation': recommendation,
+                    'suggestion': suggestion,
+                },
+                timeout=3,
             )
-            
-            if response.status_code == 200:
-                messages.success(request, "Feedback submitted successfully!")
-                return redirect('feedback_success')
-            else:
-                messages.error(request, "Failed to submit feedback. Please try again.")
-                return redirect('feedback_form')
-        except requests.exceptions.RequestException as e:
-            messages.error(request, f"Error connecting to server: {str(e)}")
-            return redirect('feedback_form')
-        
-    return HttpResponse("Invalid request method.", status=400)
+        except requests.RequestException:
+            logger.warning('Optional Flask feedback sync failed; saved locally in Django DB.')
+
+    messages.success(request, 'Thank you! Your feedback has been submitted.')
+    return redirect('feedback_success')
 
 
-# View to render feedback form
 def feedback_form(request):
     return render(request, 'feedback/feedback_form.html')
 
-# View to display success message
+
 def feedback_success(request):
-    return render(request, 'feedback/success.html')  # Create a success page template
+    return render(request, 'feedback/success.html')
 
-
-# views.py in Django
 
 @login_required
 def view_feedbacks(request):
-    # Ensure only admin or approved brands can view feedbacks
-    if not (request.user.groups.filter(name="Admin").exists() or request.user.groups.filter(name="Approved Brands").exists()):
-        return HttpResponse("You do not have permission to view this page.", status=403)
+    if not _can_view_feedback(request.user):
+        return HttpResponseForbidden('You do not have permission to view feedbacks.')
 
-    # Get feedback data from Flask API
-    try:
-        response = requests.get("http://127.0.0.1:5000/api/feedback")
+    feedbacks = Feedback.objects.all().order_by('-created_at')
+    return render(request, 'feedback/feedback_view.html', {'feedbacks': feedbacks})
 
-        if response.status_code == 200:
-            feedbacks = response.json()  # Expecting a list of feedbacks in JSON format
-            return render(request, 'feedback/feedback_view.html', {'feedbacks': feedbacks})
-        else:
-            return HttpResponse("Failed to fetch feedbacks from Flask API.", status=500)
-    except requests.exceptions.RequestException as e:
-        return HttpResponse(f"Error fetching feedbacks: {str(e)}", status=500)
+
+@login_required
+def feedback_api_list(request):
+    if not _can_view_feedback(request.user):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    data = [
+        {
+            'id': fb.id,
+            'name': fb.name,
+            'email': fb.email,
+            'order_id': fb.order_id,
+            'shopping_experience': fb.shopping_experience,
+            'product_quality': fb.product_quality,
+            'liked_aspects': fb.liked_aspects,
+            'improvement_areas': fb.improvement_areas,
+            'purchase_frequency': fb.purchase_frequency,
+            'recommendation': fb.recommendation,
+            'suggestion': fb.suggestion,
+            'created_at': fb.created_at.isoformat(),
+        }
+        for fb in Feedback.objects.all().order_by('-created_at')
+    ]
+    return JsonResponse(data, safe=False)

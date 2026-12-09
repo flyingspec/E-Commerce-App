@@ -1,0 +1,8 @@
+__pycache__.zip
+__pycache__/
+*.pyc
+app1.db
+.env
+.pytest_cache/
+tests/
+static/uploads/

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title_block %}Customer Feedback: SnatchIt{% endblock %}
+
+{% block main_block %}
+<section class="sn-section">
+  <div class="wrap" style="max-width: 820px;">
+    <div class="section-head">
+      <p class="t-label muted">Customer Experience</p>
+      <h1>Share Your Feedback</h1>
+      <p>Your notes help our studio partners refine sizing, packaging, and delivery turnaround.</p>
+    </div>
+
+    <div class="sn-form-card">
+      <form method="post" action="{{ url_for('feedback_form') }}" class="sn-stack-5">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="sn-form-grid">
+          <div class="sn-field">
+            <label for="fb-name">Your Name</label>
+            <input id="fb-name" type="text" name="name" required value="{{ current_user.name if current_user.is_authenticated else '' }}">
+          </div>
+          <div class="sn-field">
+            <label for="fb-email">Email Address</label>
+            <input id="fb-email" type="email" name="email" required value="{{ current_user.email if current_user.is_authenticated else '' }}">
+          </div>
+          <div class="sn-field sn-full">
+            <label for="fb-order">Order ID (optional)</label>
+            <input id="fb-order" type="text" name="order_id" placeholder="e.g. 1004">
+          </div>
+        </div>
+
+        <div class="sn-field">
+          <label>Rate your overall shopping experience</label>
+          <div class="sn-choice-row">
+            <div class="sn-choice-pill"><input type="radio" id="exp_1" name="shopping_experience" value="1" required><label for="exp_1">1 &middot; Poor</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="exp_2" name="shopping_experience" value="2"><label for="exp_2">2 &middot; Fair</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="exp_3" name="shopping_experience" value="3"><label for="exp_3">3 &middot; Good</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="exp_4" name="shopping_experience" value="4"><label for="exp_4">4 &middot; Great</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="exp_5" name="shopping_experience" value="5"><label for="exp_5">5 &middot; Excellent</label></div>
+          </div>
+        </div>
+
+        <div class="sn-field">
+          <label>How would you rate product quality?</label>
+          <div class="sn-choice-row">
+            <div class="sn-choice-pill"><input type="radio" id="qual_1" name="product_quality" value="1" required><label for="qual_1">1 &middot; Poor</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="qual_2" name="product_quality" value="2"><label for="qual_2">2 &middot; Fair</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="qual_3" name="product_quality" value="3"><label for="qual_3">3 &middot; Good</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="qual_4" name="product_quality" value="4"><label for="qual_4">4 &middot; Great</label></div>
+            <div class="sn-choice-pill"><input type="radio" id="qual_5" name="product_quality" value="5"><label for="qual_5">5 &middot; Excellent</label></div>
+          </div>
+        </div>
+
+        <div class="sn-field">
+          <label>What worked well? (Select all that apply)</label>
+          <div class="sn-choice-row">
+            <div class="sn-choice-pill"><input type="checkbox" id="like_design" name="liked_aspects" value="Design"><label for="like_design">Website Design</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="like_nav" name="liked_aspects" value="Navigation"><label for="like_nav">Navigation</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="like_info" name="liked_aspects" value="Product Information"><label for="like_info">Product Details</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="like_chk" name="liked_aspects" value="Checkout Process"><label for="like_chk">Checkout</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="like_srv" name="liked_aspects" value="Customer Service"><label for="like_srv">Support</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="like_del" name="liked_aspects" value="Delivery Speed"><label for="like_del">Delivery</label></div>
+          </div>
+        </div>
+
+        <div class="sn-field">
+          <label>What needs improvement? (Select all that apply)</label>
+          <div class="sn-choice-row">
+            <div class="sn-choice-pill"><input type="checkbox" id="imp_design" name="improvement_areas" value="Design"><label for="imp_design">Website Design</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="imp_nav" name="improvement_areas" value="Navigation"><label for="imp_nav">Navigation</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="imp_info" name="improvement_areas" value="Product Information"><label for="imp_info">Product Details</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="imp_chk" name="improvement_areas" value="Checkout Process"><label for="imp_chk">Checkout</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="imp_srv" name="improvement_areas" value="Customer Service"><label for="imp_srv">Support</label></div>
+            <div class="sn-choice-pill"><input type="checkbox" id="imp_del" name="improvement_areas" value="Delivery Speed"><label for="imp_del">Delivery</label></div>
+          </div>
+        </div>
+
+        <div class="sn-form-grid">
+          <div class="sn-field">
+            <label for="purchase_frequency">How often do you shop with us?</label>
+            <select id="purchase_frequency" name="purchase_frequency">
+              <option value="">Select frequency</option>
+              <option value="First time">First purchase</option>
+              <option value="Rarely">Rarely (every few months)</option>
+              <option value="Sometimes">Sometimes (monthly)</option>
+              <option value="Often">Often (weekly)</option>
+              <option value="Regularly">Regularly</option>
+            </select>
+          </div>
+          <div class="sn-field">
+            <label for="recommendation">Would you recommend SnatchIt?</label>
+            <select id="recommendation" name="recommendation">
+              <option value="">Select response</option>
+              <option value="Definitely">Definitely</option>
+              <option value="Probably">Probably</option>
+              <option value="Maybe">Maybe</option>
+              <option value="Probably not">Probably not</option>
+              <option value="Definitely not">Definitely not</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sn-field">
+          <label for="suggestion">Suggestions for improvement</label>
+          <textarea id="suggestion" name="suggestion" rows="4" required placeholder="Share what we can improve..."></textarea>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn--primary">Submit feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

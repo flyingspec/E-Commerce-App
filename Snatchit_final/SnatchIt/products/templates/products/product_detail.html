@@ -1,81 +1,140 @@
-
-
-
 {% extends 'base.html' %}
-{% load static %}
+
+{% block title %}{{ product.title }}: SnatchIt{% endblock %}
+
 {% block content %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<section class="sn-section">
+  <div class="wrap">
+    <p class="t-small muted" style="margin-bottom: var(--s-4);">
+      <a class="link" href="{% url 'products:category_view' product.category %}">{{ product.get_category_display }}</a>
+    </p>
 
-<div class="container py-5">
-    <div class="row">
-        <div class="col-md-6 text-center">
-            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="img-fluid rounded shadow-lg" style="max-height: 450px;">
+    <div class="sn-detail-grid">
+      <div class="sn-detail-media">
+        <img src="{{ product.display_image_url }}" alt="{{ product.title }}">
+      </div>
+
+      <div class="sn-stack-4">
+        <div class="sn-stack-2">
+          <h1>{{ product.title }}</h1>
+          <div class="sn-row-between">
+            <span class="t-stat">₹{{ product.price }}</span>
+            <span class="sn-status {% if product.stock > 0 %}sn-status--Delivered{% else %}sn-status--Cancelled{% endif %}">
+              {% if product.stock > 0 %}{{ product.stock }} in stock{% else %}Out of stock{% endif %}
+            </span>
+          </div>
+          {% if review_count > 0 %}
+          <p class="t-small muted">Rated {{ avg_rating }} / 5 across {{ review_count }} review{{ review_count|pluralize }}</p>
+          {% endif %}
         </div>
-        <div class="col-md-6">
-            <h2 class="mb-3">{{ product.title }}</h2>
-            <h4 class="text-success mb-3">₹{{ product.price }}</h4>
-            <p><strong>Category:</strong> {{ product.get_category_display }}</p>
-            <p>{{ product.description }}</p>
 
-            {% if user.is_authenticated %}
-            <form method="post" action="{% url 'cart:add_to_cart' product.id %}" class="mt-4">
-                {% csrf_token %}
-                <div class="mb-3 w-50">
-                    <label for="quantity" class="form-label">Quantity:</label>
-                    <input type="number" name="quantity" id="quantity" min="1" value="1" class="form-control">
-                </div>
-                <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-cart-plus"></i> Add to Cart</button>
-            </form>
-            {% else %}
-            <p class="mt-3"><a href="{% url 'login' %}">Log in</a> to add to cart.</p>
-            {% endif %}
-        </div>
-    </div>
+        <p class="t-body">{{ product.description }}</p>
 
-    <hr class="my-5">
-
-    <!-- Reviews Section -->
-    <h4 class="mb-3">Customer Reviews</h4>
-    {% for review in product.reviews.all %}
-    <div class="card mb-3 shadow-sm">
-        <div class="card-body">
-            <h6 class="card-title">{{ review.user.username }}</h6>
-            <div class="mb-2">
-                {% for i in "12345" %}
-                    {% if forloop.counter <= review.rating %}
-                        <i class="fas fa-star text-warning"></i>
-                    {% else %}
-                        <i class="far fa-star text-warning"></i>
-                    {% endif %}
-                {% endfor %}
+        {% if user.is_authenticated %}
+          {% if product.stock > 0 %}
+          <form method="post" action="{% url 'cart:add_to_cart' product.id %}" class="sn-form-card sn-stack-3">
+            {% csrf_token %}
+            <div class="sn-field" style="max-width: 180px;">
+              <label for="quantity">Quantity</label>
+              <input id="quantity" type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" required>
             </div>
-            <p class="card-text">{{ review.review_text }}</p>
-            <small class="text-muted">Reviewed on {{ review.created_at|date:"M d, Y" }}</small>
+            <div class="btn-row">
+              <button type="submit" class="btn btn--primary">Add to cart</button>
+              <a href="{% url 'cart:view_cart' %}" class="btn btn--secondary">View cart</a>
+            </div>
+          </form>
+          {% else %}
+          <div class="sn-form-card">
+            <p class="muted">This item is currently out of stock. Check back soon for restock.</p>
+          </div>
+          {% endif %}
+        {% else %}
+        <div class="sn-form-card sn-stack-3">
+          <p class="t-small">Sign in to add this item to your cart or leave a review.</p>
+          <div>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn--primary">Sign in to purchase</a>
+          </div>
         </div>
+        {% endif %}
+      </div>
     </div>
-    {% empty %}
-    <p>No reviews yet.</p>
-    {% endfor %}
+  </div>
+</section>
 
-    {% if user.is_authenticated %}
-    <form method="post" action="{% url 'submit_review' product.id %}" class="mt-4">
-        {% csrf_token %}
-        <div class="mb-3">
-            <label for="rating">Your Rating:</label>
-            <select name="rating" class="form-select w-25">
-                <option value="">Select</option>
-                {% for i in "12345" %}
-                <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
-                {% endfor %}
-            </select>
+<section class="sn-section ground-surface">
+  <div class="wrap">
+    <div class="sn-detail-grid">
+      <div class="sn-stack-4">
+        <h2>Customer Reviews ({{ review_count }})</h2>
+        {% for review in reviews %}
+        <article class="card">
+          <div class="sn-row-between">
+            <strong>{{ review.user.first_name|default:review.user.username }}</strong>
+            <span class="t-label muted">{{ review.rating }} / 5 stars</span>
+          </div>
+          <p>{{ review.review_text }}</p>
+          <span class="t-label muted">{{ review.created_at|date:"M d, Y" }}</span>
+        </article>
+        {% empty %}
+        <div class="card">
+          <p class="muted">No customer reviews yet. Be the first to share your experience.</p>
         </div>
-        <div class="mb-3">
-            <textarea name="review_text" class="form-control" rows="3" placeholder="Write your review..."></textarea>
+        {% endfor %}
+      </div>
+
+      <div>
+        {% if user.is_authenticated %}
+        <div class="sn-form-card" style="background: var(--bg);">
+          <h3 style="margin-bottom: var(--s-4);">Write a review</h3>
+          <form method="post" action="{% url 'submit_review' product.id %}" class="sn-stack-4">
+            {% csrf_token %}
+            <div class="sn-field">
+              <label for="rating">Rating</label>
+              <select id="rating" name="rating" required>
+                <option value="">Select rating</option>
+                <option value="5">5 — Excellent</option>
+                <option value="4">4 — Very good</option>
+                <option value="3">3 — Good</option>
+                <option value="2">2 — Fair</option>
+                <option value="1">1 — Poor</option>
+              </select>
+            </div>
+            <div class="sn-field">
+              <label for="review_text">Review</label>
+              <textarea id="review_text" name="review_text" rows="4" required placeholder="Comment on fit, fabric weight, or finish..."></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary">Submit review</button>
+          </form>
         </div>
-        <button type="submit" class="btn btn-outline-primary">Submit Review</button>
-    </form>
-    {% else %}
-    <p><a href="{% url 'login' %}">Log in</a> to write a review.</p>
-    {% endif %}
-</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_products %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <h2>More in {{ product.get_category_display }}</h2>
+      <a class="link" href="{% url 'products:category_view' product.category %}">Browse category</a>
+    </div>
+    <div class="sn-product-grid">
+      {% for item in related_products %}
+      <article class="sn-product-card">
+        <a class="sn-product-card__media" href="{% url 'products:product_detail' item.id %}">
+          <img src="{{ item.display_image_url }}" alt="{{ item.title }}" loading="lazy">
+        </a>
+        <div class="sn-product-card__body">
+          <div class="sn-product-card__top">
+            <h3 class="sn-product-card__title"><a href="{% url 'products:product_detail' item.id %}">{{ item.title }}</a></h3>
+            <span class="sn-product-card__price">₹{{ item.price }}</span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact SnatchIt: customer and studio support{% endblock %}
+
+{% block content %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="sn-auth-shell">
+      <div class="sn-auth-aside">
+        <p class="t-label">Customer Support</p>
+        <h1>Write to our team</h1>
+        <p>Questions about sizing, stock availability, or an existing order are answered within one business day.</p>
+        <hr class="sn-divider" style="border-color: color-mix(in oklab, var(--p-inv-ink) 18%, transparent);">
+        <div class="sn-stack-2">
+          <p class="t-small"><strong>New Delhi Studio</strong><br>Connaught Place, New Delhi</p>
+          <p class="t-small"><strong>Mumbai Showroom</strong><br>Bandra West, Mumbai</p>
+        </div>
+      </div>
+
+      <div class="sn-form-card">
+        <h2 style="margin-bottom: var(--s-4);">Send a message</h2>
+        <form method="post" action="{% url 'contact' %}" class="sn-stack-4">
+          {% csrf_token %}
+          <div class="sn-form-grid">
+            <div class="sn-field">
+              <label for="c-name">Full Name</label>
+              <input id="c-name" type="text" name="name" required value="{% if request.user.is_authenticated %}{{ request.user.first_name|default:request.user.username }}{% endif %}">
+            </div>
+            <div class="sn-field">
+              <label for="c-email">Email Address</label>
+              <input id="c-email" type="email" name="email" required value="{% if request.user.is_authenticated %}{{ request.user.email }}{% endif %}">
+            </div>
+            <div class="sn-field sn-full">
+              <label for="c-subject">Subject</label>
+              <input id="c-subject" type="text" name="subject" required placeholder="Order inquiry, sizing, or brand partnership">
+            </div>
+            <div class="sn-field sn-full">
+              <label for="c-message">Message</label>
+              <textarea id="c-message" name="message" required placeholder="Share your order number or question..."></textarea>
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn--primary">Send message</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

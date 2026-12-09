@@ -1,0 +1,64 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f86470730.webp",
+   "files": [
+    "photo-f86470730-500.webp",
+    "photo-f86470730-960.webp",
+    "photo-f86470730.webp"
+   ],
+   "id": "f86470730",
+   "alt": "A Ceramic Vase in Kanazawa",
+   "by": "Tbatb",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_Ceramic_Vase_in_Kanazawa.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f147143061-960.webp",
+   "files": [
+    "photo-f147143061-500.webp",
+    "photo-f147143061-960.webp"
+   ],
+   "id": "f147143061",
+   "alt": "Ceramic vase (2024-02-06) 02",
+   "by": "Vyacheslav Kirillin",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ceramic_vase_(2024-02-06)_02.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f139561247.webp",
+   "files": [
+    "photo-f139561247-500.webp",
+    "photo-f139561247-960.webp",
+    "photo-f139561247.webp"
+   ],
+   "id": "f139561247",
+   "alt": "Dog sweater 2",
+   "by": "Sciencia58",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Dog_sweater_2.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f43468280.webp",
+   "files": [
+    "photo-f43468280-500.webp",
+    "photo-f43468280-960.webp",
+    "photo-f43468280.webp"
+   ],
+   "id": "f43468280",
+   "alt": "Man in marinière with child",
+   "by": "DimiTalen",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Man_in_marini%C3%A8re_with_child.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

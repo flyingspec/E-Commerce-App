@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title_block %}Checkout: SnatchIt{% endblock %}
+
+{% block main_block %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="t-label muted">Order Review</p>
+      <h1>Checkout</h1>
+    </div>
+
+    <div class="sn-auth-shell">
+      <div class="sn-form-card" style="background: var(--bg);">
+        <h2 style="margin-bottom: var(--s-4);">Items in Bag</h2>
+        <ul class="rows">
+          {% for item in cart_items %}
+          <li>
+            <span class="rows__name">
+              {{ item.name }}
+              <small class="muted" style="display: block;">Qty {{ item.quantity }} &times; ₹{{ "%.2f"|format(item.product.price if item.product else item.price) }}</small>
+            </span>
+            <span class="rows__value"><strong>₹{{ "%.2f"|format(item.total_price) }}</strong></span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="sn-row-between" style="margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line-strong);">
+          <span class="t-lead">Total</span>
+          <span class="t-stat">₹{{ "%.2f"|format(total_cost) }}</span>
+        </div>
+      </div>
+
+      <div class="sn-form-card">
+        <h2 style="margin-bottom: var(--s-4);">Shipping &amp; Payment</h2>
+        <form method="post" action="{{ url_for('checkout') }}" class="sn-stack-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="sn-field">
+            <label for="address">Shipping Address</label>
+            <textarea id="address" name="address" rows="3" required placeholder="House or flat, street, area, city, PIN">{{ current_user.address or '' }}</textarea>
+          </div>
+
+          <div class="sn-field">
+            <label>Payment Method</label>
+            <div class="sn-pay-grid">
+              <div class="sn-pay-card">
+                <input type="radio" id="pay-cod" name="payment_method" value="COD" checked required>
+                <label for="pay-cod">
+                  <strong>Cash on Delivery</strong>
+                  <span class="t-label muted">Pay upon arrival</span>
+                </label>
+              </div>
+              <div class="sn-pay-card">
+                <input type="radio" id="pay-card" name="payment_method" value="Card">
+                <label for="pay-card">
+                  <strong>Card</strong>
+                  <span class="t-label muted">Credit or debit card</span>
+                </label>
+              </div>
+              <div class="sn-pay-card">
+                <input type="radio" id="pay-upi" name="payment_method" value="UPI">
+                <label for="pay-upi">
+                  <strong>UPI</strong>
+                  <span class="t-label muted">Instant UPI transfer</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn--primary">Place order</button>
+            <a href="{{ url_for('cart') }}" class="btn btn--secondary">Back to cart</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

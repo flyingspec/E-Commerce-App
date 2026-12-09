@@ -1,63 +1,79 @@
 {% extends 'base.html' %}
-{% block content %}
-<div class="container mt-5">
-    <h2>Your Cart</h2>
-    <hr>
 
-    
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-    
+{% block title %}Your Cart: SnatchIt{% endblock %}
+
+{% block content %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <div>
+        <p class="t-label muted">Shopping Bag</p>
+        <h1>Your Cart</h1>
+      </div>
+      <a href="{% url 'products:product_list' %}" class="btn btn--secondary">Continue shopping</a>
+    </div>
 
     {% if cart.items.all %}
-    <table class="table table-striped">
-        <thead class="table-dark">
-            <tr>
-                <th>Product</th>
-                <th>Image</th>
-                <th>Quantity</th>
-                <th>Price</th>
-                <th>Total</th>
-                <th>Update</th>
-                <th>Remove</th>
-            </tr>
+    <div class="sn-table-wrap">
+      <table class="sn-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Remove</th>
+          </tr>
         </thead>
         <tbody>
-            {% for item in cart.items.all %}
-            <tr>
-                <td>{{ item.product.title }}</td>
-                <td><img src="{{ item.product.image.url }}" alt="{{ item.product.title }}" width="70" height="70"></td>
-                <td>
-                    <form method="post" action="{% url 'cart:update_quantity' item.id %}">
-                        {% csrf_token %}
-                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="form-control" style="width: 80px;">
-                </td>
-                <td>₹{{ item.product.price }}</td>
-                <td>₹{{ item.total_price }}</td>
-                <td>
-                        <button type="submit" class="btn btn-sm btn-info">Update</button>
-                    </form>
-                </td>
-                <td>
-                    <form method="post" action="{% url 'cart:remove_item' item.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-danger">Remove</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
+          {% for item in cart.items.all %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <img class="sn-thumb" src="{{ item.product.display_image_url }}" alt="{{ item.product.title }}">
+                <div>
+                  <strong><a href="{% url 'products:product_detail' item.product.id %}">{{ item.product.title }}</a></strong>
+                  <div class="t-label muted">{{ item.product.stock }} available</div>
+                </div>
+              </div>
+            </td>
+            <td>₹{{ item.product.price }}</td>
+            <td>
+              <form method="post" action="{% url 'cart:update_quantity' item.id %}" class="sn-inline-form">
+                {% csrf_token %}
+                <input class="sn-input" style="min-height: 36px; width: 76px; padding: 4px 10px;" type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" aria-label="Quantity for {{ item.product.title }}">
+                <button type="submit" class="btn btn--secondary btn--sm">Update</button>
+              </form>
+            </td>
+            <td><strong>₹{{ item.total_price }}</strong></td>
+            <td>
+              <form method="post" action="{% url 'cart:remove_item' item.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--secondary btn--sm" style="color: var(--sn-danger);">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
         </tbody>
-    </table>
+      </table>
+    </div>
 
-    <div class="text-end">
-        <h4>Total Cost: ₹{{ cart.total_cost }}</h4>
-        <a href="{% url 'cart:checkout' %}" class="btn btn-success mt-3">Proceed to Checkout</a>
+    <div class="sn-row-between" style="margin-top: var(--s-6); padding: var(--s-5); background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--line);">
+      <div>
+        <span class="t-label muted">Order Total</span>
+        <p class="t-stat">₹{{ cart.total_cost }}</p>
+      </div>
+      <a href="{% url 'cart:checkout' %}" class="btn btn--primary">Proceed to checkout</a>
     </div>
     {% else %}
-    <p>Your cart is empty.</p>
+    <div class="sn-form-card sn-stack-3">
+      <h2>Your cart is empty</h2>
+      <p class="muted">Browse our departments to add apparel, footwear, or home pieces.</p>
+      <div>
+        <a href="{% url 'products:product_list' %}" class="btn btn--primary">Browse catalog</a>
+      </div>
+    </div>
     {% endif %}
-</div>
+  </div>
+</section>
 {% endblock %}

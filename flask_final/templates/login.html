@@ -1,253 +1,48 @@
 {% extends 'base.html' %}
 
-{% block title_block %}Login Page{% endblock %}
+{% block title_block %}Sign in: SnatchIt{% endblock %}
 
 {% block main_block %}
-<div class="login-container">
-    <div class="login-box">
-        <h2>Hello Again!</h2>
-        <p>Let’s get started with your Snatch it Journey!</p>
-        <form action="{{ url_for('login') }}" method="POST">
-            <div class="input-group">
-                <input type="email" name="email" placeholder="Email" required>
-            </div>
-            <div class="input-group">
-                <input type="password" name="password" placeholder="Password" required>
-                <span class="toggle-password">👁️</span>
-            </div>
-            <div class="input-group">
-                <label for="role">Select Role:</label>
-                <select name="role" id="role" required>
-                    <option value="" disabled selected>Choose Role</option>
-                    <option value="user">User</option>
-                    <option value="admin">Admin</option>
-                </select>
-            </div>
-            <button type="submit" class="btn-login">Sign In</button>
+<section class="sn-section">
+  <div class="wrap">
+    <div class="sn-auth-shell">
+      <div class="sn-auth-aside">
+        <p class="t-label">Member Access</p>
+        <h1>Sign in to SnatchIt</h1>
+        <p>Access your saved cart, track order status updates, write product reviews, and manage your delivery details.</p>
+        <hr class="sn-divider" style="border-color: color-mix(in oklab, var(--p-inv-ink) 18%, transparent);">
+        <p class="t-small">New to SnatchIt? Create an account in under a minute to start shopping.</p>
+        <div>
+          <a href="{{ url_for('register') }}" class="btn btn--secondary" style="background: transparent; color: var(--p-inv-ink); border-color: color-mix(in oklab, var(--p-inv-ink) 35%, transparent);">Create an account</a>
+        </div>
+      </div>
+
+      <div class="sn-form-card">
+        <h2 style="margin-bottom: var(--s-4);">Account Sign In</h2>
+        <form method="post" action="{{ url_for('login') }}" class="sn-stack-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if request.args.get('next') %}
+          <input type="hidden" name="next" value="{{ request.args.get('next') }}">
+          {% endif %}
+          <div class="sn-field">
+            <label for="username">Username or Email</label>
+            <input id="username" type="text" name="username" autocomplete="username" placeholder="Enter username or email" required>
+          </div>
+          <div class="sn-field">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Enter password" required>
+          </div>
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-small); cursor: pointer;">
+            <input type="checkbox" name="remember" value="1">
+            <span>Keep me signed in</span>
+          </label>
+          <div class="btn-row">
+            <button type="submit" class="btn btn--primary">Sign in</button>
+            <a href="{{ url_for('register') }}" class="btn btn--secondary">Create account</a>
+          </div>
         </form>
-        <p>Don't have an account? <a href="{{ url_for('register') }}">Sign Up</a></p>
-        <div class="divider">Or continue with</div>
-        <div class="social-login">
-            <button class="btn-google">Google</button>
-            <button class="btn-apple">Apple</button>
-            <button class="btn-facebook">Facebook</button>
-        </div>
-        <div class="privacy-container">
-            <a href="#" class="privacy-link">Privacy & Security</a>
-            <div class="privacy-box">
-                <h3>🔒 Privacy & Security</h3>
-                <ul>
-                    <li>✅ Your data is encrypted and stored securely.</li>
-                    <li>✅ We do not share your personal information.</li>
-                    <li>✅ Use strong passwords and enable 2FA.</li>
-                    <li>✅ Beware of phishing emails and scams.</li>
-                </ul>
-            </div>
-        </div>
+      </div>
     </div>
-    <div class="image-container">
-        <img src="static/images/login.png" alt="Login Image" class="login-image">
-    </div>
-</div>
-
-<style>
-   .privacy-container {
-    position: relative;
-    text-align: center;
-    margin-top: 15px;
-}
-
-.privacy-link {
-    color: #4265ed;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    display: inline-block;
-    position: relative;
-}
-
-.privacy-box {
-    position: absolute;
-    left: 50%;
-    bottom: 30px; /* Opens UPWARD */
-    transform: translateX(-50%);
-    width: 320px;
-    background: rgba(0, 0, 0, 0.9);
-    color: white;
-    padding: 15px;
-    border-radius: 10px;
-    display: none;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    text-align: left;
-    font-size: 14px;
-    z-index: 100;
-}
-
-.privacy-box h3 {
-    margin: 0;
-    font-size: 16px;
-    text-align: center;
-}
-
-.privacy-box ul {
-    padding: 0;
-    margin: 10px 0 0 0;
-    list-style: none;
-}
-
-.privacy-box li {
-    margin-bottom: 5px;
-}
-
-/* Show box on hover */
-.privacy-container:hover .privacy-box {
-    display: block;
-}
-
-/* Ensures it stays visible above everything */
-.privacy-box {
-    z-index: 9999;
-}
-
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
-
-    body {
-        font-family: Arial, sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        background: linear-gradient(135deg, #faaaf6, #b6e1f6);
-        padding: 20px;
-    }
-
-    .login-container {
-        display: flex;
-        width: 800px;
-        max-width: 100%;
-        box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
-        border-radius: 10px;
-        overflow: hidden;
-        background: #fff;
-    }
-
-    .login-box {
-        width: 50%;
-        padding: 40px;
-    }
-
-    .image-container {
-        width: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #faaaf6, #b6e1f6);
-        padding: 20px;
-    }
-
-    .login-image {
-        max-width: 100%;
-        height: auto;
-    }
-
-    .input-group {
-        position: relative;
-        margin-bottom: 15px;
-    }
-
-    input, select {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        font-size: 16px;
-    }
-
-    .toggle-password {
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        cursor: pointer;
-    }
-
-    .btn-login {
-        width: 100%;
-        padding: 10px;
-        background: #4265ed;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        font-size: 18px;
-        cursor: pointer;
-    }
-
-    .divider {
-        text-align: center;
-        margin: 20px 0;
-        font-size: 14px;
-        color: #888;
-    }
-
-    .social-login {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-    }
-
-    .social-login button {
-        padding: 10px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
-
-    .btn-google { background: #db4437; color: white; }
-    .btn-apple { background: #000; color: white; }
-    .btn-facebook { background: #1877f2; color: white; }
-
-    /* RESPONSIVE STYLES */
-    @media (max-width: 768px) {
-        .login-container {
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-        }
-
-        .login-box {
-            width: 100%;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .image-container {
-            display: none; /* Hides image on smaller screens */
-        }
-    }
-</style>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const togglePasswordIcons = document.querySelectorAll(".toggle-password");
-
-        togglePasswordIcons.forEach(icon => {
-            icon.addEventListener("click", function () {
-                let inputField = this.previousElementSibling;
-                if (inputField.type === "password") {
-                    inputField.type = "text";
-                    this.textContent = "🔒"; // Change icon to lock
-                } else {
-                    inputField.type = "password";
-                    this.textContent = "👁️"; // Change back to eye
-                }
-            });
-        });
-    });
-</script>
-
+  </div>
+</section>
 {% endblock %}

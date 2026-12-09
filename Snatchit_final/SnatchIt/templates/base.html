@@ -1,265 +1,202 @@
+{% load static %}
 {% load group_filters %}
-
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-type="product" data-radius="soft" data-buttons="block" data-motion>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {% load static %}
-    <title>{% block title %}Default Title{% endblock %}</title>
-    {% block extra_css %}
-
-    {% endblock %}
-
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Open+Sans&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- Font Awesome CDN -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}SnatchIt: curated apparel and home goods{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Curated menswear, womenswear, kids apparel, canvas footwear, and ceramic home goods from SnatchIt.{% endblock %}">
+  <meta name="site-kind" content="other">
+  <meta name="page-type" content="product">
+  <meta name="theme-color" content="#e5e1d8">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SnatchIt: curated apparel and home goods">
+  <meta property="og:description" content="Small-batch clothing, footwear, and stoneware objects stocked in New Delhi and Mumbai.">
+  <meta property="og:image" content="{% static 'assets/img/photo-f76601144-960.webp' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23456f3a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Figtree:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'assets/system.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/motion/motion.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/layout/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/icons/icon.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/snatchit-app.css' %}?v=20261210">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+  <link rel="modulepreload" href="{% static 'assets/moments/moments.js' %}">
+  <link rel="modulepreload" href="{% static 'assets/moments/lib.js' %}">
+  <link rel="modulepreload" href="{% static 'assets/moments/word-highlight/moment.js' %}">
+  {% block extra_css %}{% endblock %}
 </head>
 <body>
-    {% block header %}
-    <header>
-        SnatchIt - Steal the Trend! 💫
-      </header>
-    {% endblock %}
-
-
-
-        {% block navbar %}
-        <nav class="navbar">
-            <div class="hamburger">
-                <div class="line"></div>
-                <div class="line"></div>
-                <div class="line"></div>
-            </div>
-            <div class="logo">Snatchit</div>
-    
-            <ul class="nav-links">
-                <li><a href="{% url 'home' %}">Home</a></li>
-                <li class="dropdown">
-                    <a href="#">Clothing <i class="fas fa-chevron-down"></i></a>
-                    <ul class="dropdown-menu">
-                        <li><a href="{% url 'products:category_view' 'men' %}">Men's Wear</a></li>
-                        <li><a href="{% url 'products:category_view' 'women' %}">Women's Wear</a></li>
-                        <li><a href="{% url 'products:category_view' 'kids' %}">Kids' Wear</a></li>
-                        <li><a href="{% url 'products:category_view' 'shoes' %}">Shoes</a></li>
-
-                    </ul>
-                </li>
-    
-    
-        <li><a href="{% url 'about-us' %}">About-Us</a></li>
-                
-               {% if request.user.is_authenticated %}
-    {% if request.user|has_group:"Admin" or request.user|has_group:"Approved Brand" %}
-        <li><a href="{% url 'admin_dashboard' %}">Admin-Dashboard</a></li>
-    {% endif %}
-{% endif %}
-
-
-
-                <!-- <li type="button" ><a href="{% url 'feedback_form' %}">Feedback</a></li> -->
-
-                <li type="button">
-                    {% if user.is_authenticated %}
-                      {% if user.is_staff or user|has_group:"Approved Brands" %}
-                        <a href="{% url 'view_feedbacks' %}">Feedback</a>
-                      {% else %}
-                        <a href="{% url 'feedback_form' %}">Feedback</a>
-                      {% endif %}
-                    {% else %}
-                      <a href="{% url 'feedback_form' %}">Feedback</a>
-                    {% endif %}
-                  </li>
-
-
-            </ul>
-    
-            <div class="search-container">
-                <input type="text" class="search-input" placeholder="Search products...">
-                <button class="search-btn"><i class="fas fa-search"></i></button>
-            </div>
-    
-            <div class="icons">
-                <!-- <a href="#" style="--i: 1"><i class="fas fa-heart ico"></i></a> -->
-                <a href="{% if request.user|has_group:'Admin' or request.user|has_group:'Approved Brand' %}{% url 'cart:order_history' %}{% else %}{% url 'cart:view_cart' %}{% endif %}" style="--i: 2" class="position-relative">
-    <i class="fas fa-shopping-cart ico"></i>
-    {% if request.session.cart_items %}
-    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-        {{ request.session.cart_items }}
-    </span>
-    {% endif %}
-</a>
-
-                
-        
-                <a id="profile-btn" href="#"><i class="fas fa-user ico"></i></a>
-                <div class="profile-menu" id="profile-menu">
-                    <button class="profile-close-btn " id="close-btn" style="--i: 3">Close</button>
-                    <h2>My Account</h2>
-                    <!-- <a href="{% url 'cart:order_history' %}">My Orders</a> -->
-                    <a href="{% url 'cart:order_history' %}">
-                    {% if request.user.is_superuser or request.user.groups.all.0.name == "Approved Brand" %}
-                     All Orders
-                    {% else %}
-                    My Orders
-                    {% endif %}
-                    </a>
-                    <!-- <a href="{% url 'profile' %}">My Profile</a> -->
-                     {% if user.is_superuser %}
-                    <a href="{% url 'admin:index' %}">My Profile</a>
-                    {% else %}
-                    <a href="{% url 'profile' %}">My Profile</a>
-                    {% endif %}
-
-                    <a href="#">Help Center</a>
-                    <a href="{% url 'logout' %}">Logout</a>
+  <header class="nav nav--split">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#top">Skip to content</a>
+      <a class="nav__logo" href="{% url 'dashboard' %}">
+        <span class="mark mark--initial" aria-hidden="true"></span>SnatchIt
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <div class="nav__item">
+          <a class="nav__link" href="{% url 'products:product_list' %}">
+            Shop
+            <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <div class="nav__menu">
+            <div class="wrap grid">
+              <div class="menu-col span-3">
+                <p class="t-label">Apparel</p>
+                <a href="{% url 'products:category_view' 'men' %}">Men<span>Shirts, denim, outerwear</span></a>
+                <a href="{% url 'products:category_view' 'women' %}">Women<span>Knitwear and linen dresses</span></a>
+                <a href="{% url 'products:category_view' 'kids' %}">Kids<span>Organic cotton everyday wear</span></a>
+              </div>
+              <div class="menu-col span-3">
+                <p class="t-label">Footwear &amp; Home</p>
+                <a href="{% url 'products:category_view' 'shoes' %}">Shoes<span>Canvas sneakers and runners</span></a>
+                <a href="{% url 'products:category_view' 'home' %}">Home &amp; Living<span>Stoneware and table vessels</span></a>
+                <a href="{% url 'products:product_list' %}">All Products<span>Full catalog search and filters</span></a>
+              </div>
+              <a class="menu-card span-4 start-8" href="{% url 'products:category_view' 'shoes' %}">
+                <div class="panel">
+                  <img class="frame__img" src="{% static 'assets/img/photo-f54842206-960.webp' %}" srcset="{% static 'assets/img/photo-f54842206-500.webp' %} 500w, {% static 'assets/img/photo-f54842206-960.webp' %} 960w" sizes="(max-width: 1023px) 90vw, 410px" width="960" height="881" alt="Trail Ridge Running Shoes" loading="lazy">
                 </div>
-                <div class="dark-mode-toggle" style="--i: 4">
-                    <i class="fas fa-moon"></i>
-                </div>
+                <span class="t-card">Footwear Collection</span>
+                <span class="t-small muted">Vulcanized court sneakers and trail runners</span>
+              </a>
             </div>
-        </nav>
-    {% endblock %}
-
-
-    {% block content %}
-
-    {% endblock %}
-
-
-
-    {% block footer %}
-    <!-- Desktop Footer Section -->
-  <section class="footer">
-    <div class="footer-column">
-        <h4>About SnatchIt</h4>
-        <a href="#">Our Story</a>
-        <a href="#">Careers</a>
-        <a href="#">Blog</a>
-    </div>
-    <div class="footer-column">
-        <h4>Shop</h4>
-        <a href="#">New Arrivals</a>
-        <a href="#">Bestsellers</a>
-        <a href="#">Sale</a>
-        <a href="#">Accessories</a>
-        <a href="#">Shop by Category</a>
-    </div>
-    <div class="footer-column">
-        <h4>Customer Support</h4>
-        <a href="#">Help Center</a>
-        <a href="#">Returns</a>
-        <a href="#">Shipping Info</a>
-        <a href="#">Track Orders</a>
-    </div>
-    <div class="footer-column footer-social">
-        <h4>Follow Us</h4>
-        <a href="#"><i class="fab fa-facebook"></i>&nbsp;Facebook</a>
-        <a href="#"><i class="fab fa-instagram"></i>&nbsp;Instagram</a>
-        <a href="#"><i class="fab fa-twitter"></i>&nbsp;Twitter</a>
-        <a href="#"><i class="fab fa-pinterest"></i>&nbsp;Pinterest</a>
-        <a href="#"><i class="fab fa-youtube"></i>&nbsp;Youtube</a>
-    </div>
-</section>
-
-<!-- Mobile Footer Section (Visible only on smaller screens) -->
-<section class="mobile-footer">
-    <h1>You're still here!</h1>
-    <p>Steal the trend now with exclusive eCommerce picks. Don't miss out!</p>
-    <button class="shop-now-btn">Shop Now</button>
-
-    <!-- Important Categories -->
-    <div class="important-categories">
-        <a href="#">About Us</a>
-        <a href="#">Contact Us</a>
-        <a href="#">FAQ</a>
-    </div>
-
-    <!-- Social Icons in Mobile Footer -->
-    <div class="footer-column footer-social">
-        <h4>Follow Us</h4>
-        <div class="footer-social-icons" id="footer-icons">
-            <a href="#"><i class="fab fa-facebook"></i></a>
-            <a href="#"><i class="fab fa-instagram"></i></a>
-            <a href="#"><i class="fab fa-twitter"></i></a>
-            <a href="#"><i class="fab fa-pinterest"></i></a>
-            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
         </div>
+        <div class="nav__item"><a class="nav__link" href="{% url 'home' %}">Storefront</a></div>
+        <div class="nav__item"><a class="nav__link" href="{% url 'about' %}">About</a></div>
+        <div class="nav__item"><a class="nav__link" href="{% url 'contact' %}">Contact</a></div>
+        {% if request.user.is_authenticated and is_manager %}
+        <div class="nav__item"><a class="nav__link" href="{% url 'admin_dashboard' %}">Studio</a></div>
+        {% endif %}
+      </nav>
+
+      <div class="nav__actions">
+        <a class="nav__link" href="{% url 'products:product_list' %}">Search</a>
+
+        {% if request.user.is_authenticated %}
+          <a class="nav__link sn-cart-link" href="{% url 'cart:view_cart' %}">
+            Cart
+            <span class="sn-cart-badge">{{ nav_cart_count|default:0 }}</span>
+          </a>
+          <a class="nav__link" href="{% url 'cart:order_history' %}">Orders</a>
+          <a class="nav__link" href="{% url 'profile' %}">Profile</a>
+          <a class="btn btn--primary" href="{% url 'logout' %}">Sign out</a>
+        {% else %}
+          <a class="nav__link" href="{% url 'login' %}">Sign in</a>
+          <a class="btn btn--primary" href="{% url 'register' %}">Create account</a>
+        {% endif %}
+      </div>
+
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
     </div>
-</section>
+  </header>
 
-<div class="footer-note">© 2025 SnatchIt. All Rights Reserved.</div>
+  {% block page_shell %}
+  <main id="top" class="sn-page">
+    {% if messages %}
+    <div class="wrap sn-alerts" role="status" aria-live="polite">
+      {% for message in messages %}
+      <div class="sn-alert sn-alert--{{ message.tags|default:'info' }}">
+        <span>{{ message }}</span>
+        <button type="button" class="sn-alert__close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% endblock %}
 
-    {% endblock %}
+  {% block footer %}
+  <footer class="footer closing" id="contact-footer" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="closing__cta close--word">
+        <div class="section-head--split">
+          <div>
+            <h2 id="close-h">Browse the full catalog</h2>
+            <p class="t-lead">Orders from ₹1,499 ship across India within two business days.</p>
+          </div>
+          <a class="btn btn--primary" href="{% url 'products:product_list' %}">
+            Shop catalog
+            <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+          </a>
+        </div>
+        <p class="close__word" aria-hidden="true">SnatchIt</p>
+      </div>
 
-    <script>
-        //navbar 
+      <div class="closing__links">
+        <div class="grid">
+          <div class="span-4 stack-4">
+            <a class="nav__logo" href="{% url 'dashboard' %}"><span class="mark mark--initial" aria-hidden="true"></span>SnatchIt</a>
+            <p class="footer__lede">Apparel, footwear, and stoneware stocked in New Delhi and Mumbai.</p>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Categories</h3>
+            <ul>
+              <li><a href="{% url 'products:category_view' 'men' %}">Men</a></li>
+              <li><a href="{% url 'products:category_view' 'women' %}">Women</a></li>
+              <li><a href="{% url 'products:category_view' 'kids' %}">Kids</a></li>
+              <li><a href="{% url 'products:category_view' 'shoes' %}">Shoes</a></li>
+              <li><a href="{% url 'products:category_view' 'home' %}">Home &amp; Living</a></li>
+            </ul>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Account</h3>
+            <ul>
+              {% if request.user.is_authenticated %}
+              <li><a href="{% url 'profile' %}">Profile</a></li>
+              <li><a href="{% url 'cart:view_cart' %}">Cart</a></li>
+              <li><a href="{% url 'cart:order_history' %}">Order history</a></li>
+              {% else %}
+              <li><a href="{% url 'login' %}">Sign in</a></li>
+              <li><a href="{% url 'register' %}">Create account</a></li>
+              {% endif %}
+            </ul>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Company</h3>
+            <ul>
+              <li><a href="{% url 'about' %}">About SnatchIt</a></li>
+              <li><a href="{% url 'contact' %}">Contact</a></li>
+              <li><a href="{% url 'feedback_form' %}">Share feedback</a></li>
+              {% if request.user.is_authenticated and is_manager %}
+              <li><a href="{% url 'view_feedbacks' %}">View feedbacks</a></li>
+              {% endif %}
+            </ul>
+          </div>
+          <div class="span-2 footer__col">
+            <h3>Studio</h3>
+            <ul>
+              {% if request.user.is_authenticated and is_manager %}
+              <li><a href="{% url 'admin_dashboard' %}">Manage catalog</a></li>
+              <li><a href="{% url 'cart:order_history' %}">Manage orders</a></li>
+              {% else %}
+              <li><a href="{% url 'home' %}">Storefront</a></li>
+              <li><a href="{% url 'products:product_list' %}">All products</a></li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+        <div class="footer__legal">
+          <span>&copy; 2026 SnatchIt</span>
+          <span>Photographs via Wikimedia Commons (CC0 / CC BY / CC BY-SA)</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
 
-    document.querySelector('.dark-mode-toggle').addEventListener('click', () => {
-        document.body.classList.toggle('dark-mode');
-    });
-    const profileMenu = document.getElementById('profile-menu');
-        document.getElementById('profile-btn').addEventListener('click', () => {
-            profileMenu.style.display = 'block';
-            setTimeout(() => profileMenu.classList.add('active'), 10);
-        });
-        document.getElementById('close-btn').addEventListener('click', () => {
-            profileMenu.classList.remove('active');
-            setTimeout(() => profileMenu.style.display = 'none', 400);
-        });
-   const hamburger = document.querySelector('.hamburger');
-   const navLinks = document.querySelector('.nav-links');
-   const dropdowns = document.querySelectorAll('.dropdown');
-   const searchContainer = document.querySelector('.search-container');
-   const searchBtn = document.querySelector('.search-btn');
-   
-   hamburger.addEventListener('click', () => {
-       hamburger.classList.toggle('active');
-       navLinks.classList.toggle('active');
-   });
-   
-   dropdowns.forEach(dropdown => {
-       dropdown.addEventListener('click', (e) => {
-           if (window.innerWidth <= 1024) {
-               e.preventDefault();
-               dropdown.classList.toggle('active');
-           }
-       });
-   });
-   
-   searchBtn.addEventListener('click', () => {
-       if (window.innerWidth <= 1024) {
-           searchContainer.classList.toggle('active');
-       }
-   });
-   
-   // Close mobile menu when clicking outside
-   document.addEventListener('click', (e) => {
-       if (!navLinks.contains(e.target) && !hamburger.contains(e.target)) {
-           navLinks.classList.remove('active');
-           hamburger.classList.remove('active');
-       }
-   });
-   
-    </script>
-     {% block extra_js %}{% endblock %}
-
-<script src="https://kit.fontawesome.com/a076d05399.js"></script>
+  <script type="module" src="{% static 'assets/system.js' %}"></script>
+  <script type="module" src="{% static 'assets/motion/motion.js' %}"></script>
+  <script type="module" src="{% static 'assets/layout/layout.js' %}"></script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>
-
-

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title_block %}Customer Feedback Reports: SnatchIt Studio{% endblock %}
+
+{% block main_block %}
+<section class="sn-section">
+  <div class="wrap">
+    <div class="section-head--split section-head">
+      <div>
+        <p class="t-label muted">Operations</p>
+        <h1>Customer Feedbacks ({{ feedbacks|length }})</h1>
+      </div>
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn--secondary">Back to studio</a>
+    </div>
+
+    {% if feedbacks %}
+    <div class="grid">
+      {% for fb in feedbacks %}
+      <article class="card span-6 sn-stack-3">
+        <div class="sn-row-between">
+          <div>
+            <h3>{{ fb.name }}</h3>
+            <p class="t-small muted">{{ fb.email }}</p>
+          </div>
+          {% if fb.order_id %}
+          <span class="pill">Order #{{ fb.order_id }}</span>
+          {% endif %}
+        </div>
+        <div class="sn-form-grid t-small">
+          <div><strong>Experience:</strong> {{ fb.shopping_experience }} / 5</div>
+          <div><strong>Quality:</strong> {{ fb.product_quality }} / 5</div>
+          <div><strong>Frequency:</strong> {{ fb.purchase_frequency or "—" }}</div>
+          <div><strong>Recommend:</strong> {{ fb.recommendation or "—" }}</div>
+        </div>
+        {% if fb.liked_aspects %}
+        <p class="t-small"><strong>Liked:</strong> {{ fb.liked_aspects }}</p>
+        {% endif %}
+        {% if fb.improvement_areas %}
+        <p class="t-small"><strong>Needs work:</strong> {{ fb.improvement_areas }}</p>
+        {% endif %}
+        <p class="t-body">{{ fb.suggestion }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="sn-form-card">
+      <p class="muted">No customer feedback entries recorded yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
