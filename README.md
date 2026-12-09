@@ -1,116 +1,56 @@
-E-Commerce Platform: Snatchit Django Frontend with Flask API Integration
-Project Overview
-This repository contains a professional e-commerce platform consisting of two complementary projects:
+# E-Commerce Platform: SnatchIt
 
-Snatchit_final - A Django based primary application
-flask_final - A Flask-based API providing specific functionality
+Hybrid e-commerce platform: Django frontend (`Snatchit_final`) + Flask API (`flask_final`).
 
-The Django application uses the Flask API for selected functionalities while maintaining its own core features. This hybrid approach leverages the strengths of both frameworks to deliver a complete e-commerce experience.
-⚠️ IMPORTANT SETUP SEQUENCE ⚠️
-You MUST start the Flask API server FIRST before launching the Django application. Specific Django functionalities depend on the Flask API being available to work correctly.
-Repository Structure
-This project consists of two separate GitHub repositories:
+## Setup (start Flask FIRST)
 
-flask_final - Contains the Flask API for specialized functionality
-Snatchit_final - Contains the main Django application
-
-Setup and Installation
-Step 1: Clone Both Repositories
-bash# Clone the Flask API repository
-git clone https://github.com/Ananya622/G31_EcomerceWebsite_FinalEvaluation.git
-
-# Clone the Django application repository
-git clone https://github.com/Ananya622/G31_EcomerceWebsite_FinalEvaluation.git
-Step 2: Set Up and Start the Flask API (FIRST!)
-bash# Navigate to the Flask project directory
+```bash
 cd flask_final
-
-# Create and activate virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
+python -m venv venv && venv\Scripts\activate
 pip install -r requirements.txt
-
-
-# Start the Flask API server
 flask run --port=5000
-⚠️ IMPORTANT: Verify that the Flask API is running successfully before proceeding. The API should be accessible at http://127.0.0.1:5000/.
-Step 3: Set Up and Start the Django Application (SECOND!)
-bash# Open a new terminal window/tab
-# Navigate to the Django project directory
-cd Snatchit_django_final
+```
 
-# Create and activate virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+Then in a new terminal:
 
-# Install dependencies
+```bash
+cd Snatchit_final\SnatchIt
+python -m venv venv && venv\Scripts\activate
 pip install -r requirements.txt
-
-# Run migrations
 python manage.py migrate
+python manage.py runserver 8000
+```
 
-# Create a superuser (if needed)
-python manage.py createsuperuser
+## File Structure
 
-# If you are using this as a normal user then just run->
-python manage.py runserver
+```
+.
+├── flask_final/          # Flask API
+│   ├── app.py
+│   ├── requirements.txt
+│   └── migrations/
+└── Snatchit_final/SnatchIt/   # Django app
+    ├── manage.py
+    ├── SnatchIt/         # settings/urls
+    ├── accounts/
+    ├── cart/
+    ├── core/
+    ├── feedback/
+    ├── products/
+    └── reviews/
+```
 
-# Start the Django development server
-python manage.py runserver
-Integration Architecture
-This project uses a hybrid architecture where:
+## Django Routes (prefix shown)
 
-Django handles:
+- `/` dashboard, `/index/`, `/about/`, `/contact/`, `/admin_dashboard/`
+- `/products/` — category, product detail, add/edit/delete
+- `/cart/` — add_to_cart, view_cart, checkout, update_quantity, remove_item, order-success, order-history, update_order_status
+- `/accounts/` — login, register, logout, profile, edit_profile
+- `/reviews/` — submit_review
+- `/feedback/` — form, submit-feedback, view-feedbacks, success
+- `/admin/`
 
-Main application logic
-User interface and templating
-Database models and admin functionality
-User authentication and session management
-Most e-commerce features
+## Flask API Routes
 
-
-Flask API provides:
-
-Specialized data processing endpoints
-Specific functionality consumed by Django
-Custom services that complement Django's capabilities
-
-
-
-Key Features
-
-User Registration & Authentication: Complete user management system with registration page
-Product Catalog: Browse and search products
-Shopping Cart: Add, modify, and remove items
-Order Processing: Complete checkout flow
-Admin Dashboard: Comprehensive management interface
-Specialized API Integration: Flask endpoints for specific functionality
-
-Troubleshooting API Connectivity
-If you encounter issues with the Django application connecting to the Flask API:
-
-Verify the Flask API is running (check for terminal output)
-Ensure the Flask API is running on the expected port (default: 5000)
-Check for any CORS configuration in the Flask application
-Review network requests in browser developer tools for specific errors
-Verify API endpoints are correctly configured in Django settings
-
-Development Workflow
-
-Always start the Flask API first
-Then start the Django application
-Make changes to each application in its respective repository
-Test integration points thoroughly after any changes
-
-
-Contact
-Ananya - ananyadhamija2006@gmail.com
-Project Links:
-
-Django Frontend: https://github.com/Ananya622/G31_EcomerceWebsite_FinalEvaluation.git
-Flask API:https://github.com/Ananya622/G31_EcomerceWebsite_FinalEvaluation.git
-
-
-
+- `/`, `/index`, `/profile`, `/displayproduct`, `/add_product`, `/add_to_cart/<id>`, `/login`, `/register`, `/logout`, `/product`, `/update_product/<id>`, `/delete_product/<id>`, `/cart`, `/update_quantity/<id>/<action>`, `/remove_from_cart/<id>`, `/place_order`, `/order_confirmation`, `/admin/orders`, `/change_order_status/<id>`
+- `POST /api/feedback`, `GET /api/feedback`, `GET /api/about-us`
